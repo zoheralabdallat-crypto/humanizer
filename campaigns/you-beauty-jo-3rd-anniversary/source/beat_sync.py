@@ -35,7 +35,8 @@ def analyse(path, start):
     # Accent strength at each beat, used to pick bar downbeats and the logo hit.
     frames = librosa.time_to_frames(beats, sr=sr)
     frames = np.clip(frames, 0, len(onset) - 1)
-    strength = onset[frames]
+    # Peak accent within two frames of each beat: the tracked beat can sit a frame off the onset peak.
+    strength = np.array([onset[max(f - 2, 0):f + 3].max() for f in frames])
     # Downbeat phase: the beat offset (0-3) whose beats are loudest on average.
     phase = int(np.argmax([strength[p::4].mean() if len(strength[p::4]) else 0 for p in range(4)]))
     downbeats = beats[phase::4]
@@ -69,6 +70,14 @@ def main():
     logo = nearest(np.sort(strong[(strong > 36) & (strong < 39.5)]) if np.any((strong > 36) & (strong < 39.5)) else beats, LOGO_HIT)
 
     print(f'tempo: {tempo:.1f} BPM, beat = {60 / tempo:.3f} s, bar = {240 / tempo:.3f} s')
+    # v2 reel: one straight beat grid. Fit it to every tracked beat, then start it on the first downbeat.
+    k = np.arange(len(beats))
+    spb, b0 = np.polyfit(k, beats, 1)
+    first = b0 + spb * (int(np.searchsorted(beats, downbeats[0])) if len(downbeats) else 0)
+    while first - 4 * spb >= -0.02:  # the tracker can skip the opening beats: step back whole bars
+        first -= 4 * spb
+    first = max(first, 0.0)
+    print(f'V2 {60 / spb:.3f} {first:.3f}   (build_v2.py bpm and first downbeat)')
     print(f'beats in reel: {len(beats)}, downbeats: {len(downbeats)}')
     print('\ncut     ->  snapped   shift')
     for c, s in zip(CUTS, snapped):
