@@ -33,7 +33,7 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 
 | Path | What it is |
 |---|---|
-| `exports/video/YOUBEAUTY_4Y_Reel_v2_draft.mp4` | **v2 reel**, 20 s, cut on the song, silent (the song is added in Instagram from 0:00) |
+| `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | **4-year reel**, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
 | `exports/video/03_logo-reveal-3s_FINAL.mp4` | 3 s logo reveal with the brand's logo seal |

@@ -33,7 +33,7 @@ GRADE = ("eq=contrast=1.06:saturation=1.06:brightness=-0.012,"
 SHOTS = [
     # 0-4  song intro: the rose-gold 4 over the hero shot
     ('V11', 14.0, 2, 0.9, None, .06),
-    ('V11', 12.5, 2, 1, None, .06),
+    ('V11', 12.6, 2, 1, None, .06),  # starts after the clip's own cut at 12.57 s
     # 4-8  first groove: a family of 50,000, four results, one per beat
     ('V08', 2.6, 1, 1, None, .05),
     ('V09', 11.6, 1, 1, 'unmirror', .05),
@@ -41,11 +41,11 @@ SHOTS = [
     ('V10', 4.95, 1, 1, None, .05),
     # 8-11 our goal: products chosen with care
     ('V11', 8.35, 2, 1, None, .06),
-    ('V10', 6.75, 1, 1, None, .06),
+    ('V10', 6.55, 1, 1, None, .06),
     # 11-13 our only aim: your trust
     ('V05', 0.2, 2, 1, None, .06),
     # 13-17 thank you
-    ('V09', 13.3, 2, 1, 'unmirror', .05),
+    ('V09', 13.2, 2, 1, 'unmirror', .05),
     ('V01', 6.85, 2, 1, None, .05),
     # 17-20 song break: celebrities, holding the device. The clip's own cut (4.50 s) lands on beat 19.
     ('V09', 3.217, 3, 1, 'unmirror', .04),
@@ -56,10 +56,9 @@ SHOTS = [
     ('V12', 2.2, .5, 1, 'v12_nolabel', .05), ('V12', 4.4, .5, 1, 'v12_nolabel', .05),
     # 24-28 the products
     ('V02', 9.6, 1, 1, None, .07),
-    ('V04', 1.0, 1, 1, 'v04_nobanner', .07),
     ('V12', 3.0, .5, 1, 'v12_nolabel', .07),
     ('V11', 15.56, .5, 1, None, .07),  # ends before the clip's logo animation at 16.0 s
-    ('V10', 7.4, 1.5, 1, None, .07),   # runs under the pink end card so no frame freezes
+    ('V04', 1.0, 2.5, 1, 'v04_nobanner', .07),  # runs under the pink end card so no frame freezes
 ]
 
 
@@ -73,6 +72,11 @@ def cut(src_dir, out, bpm, off):
             f0 = 0
         n = f1 - f0
         path = next(os.path.join(src_dir, f) for f in os.listdir(src_dir) if f.startswith(clip + '.'))
+        # A shot that runs past the end of its clip would come out short and push every later cut off the beat.
+        length = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
+                                      capture_output=True, text=True, check=True).stdout)
+        if t0 + n / 30 * speed > length - 0.04:
+            sys.exit(f'{clip} at {t0} s needs {n / 30 * speed:.2f} s but the clip ends at {length:.2f} s')
         cmd += ['-ss', str(t0), '-t', str(n / 30 * speed + 0.2), '-i', path]
         d = n / 30
         chain = [f'setpts=(PTS-STARTPTS)/{speed}', 'fps=30', f'trim=end_frame={n}', 'setpts=PTS-STARTPTS']
