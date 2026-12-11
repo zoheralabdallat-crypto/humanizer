@@ -6,19 +6,20 @@ Start with [`PRODUCTION-BIBLE.md`](PRODUCTION-BIBLE.md). It holds the concept, v
 
 ## Status: v2, the 4-year reel (current direction)
 
-The client changed the brief: the brand turns **4**, the reel follows the song they chose ("Original audio" with JD Habibi, 20 s), and the client adds that song inside Instagram. The v2 reel is 42 beats long (20.16 s at the placeholder 125 BPM) and carries no audio of its own.
+The client changed the brief: the brand turns **4**, the reel follows the song they chose ("Original audio" with JD Habibi, 20 s), and the client adds that song inside Instagram, starting at 0:00. The song was measured at 93.55 BPM with its first beat at 0.441 s. The reel is 30.4 beats long (19.95 s) and carries no audio of its own.
 
-| Beats | Section | On screen |
-|---|---|---|
-| 0-4 | Hook | Rose-gold 4 over the copper straightener, "Years of Beauty", "4 سنين من YOU BEAUTY" |
-| 4-8 | Family | Counter to 50,000 over four hair results, "قدرنا نبني عيلة من" |
-| 8-14 | Goal and trust | "كان هدفنا منتجات للشعر، مختارة بعناية… وبجودة عالية", then "وهمّنا الوحيد نكسب ثقتكم" |
-| 14-24 | Celebrities | Each one holding the device, then her hair result |
-| 24-32 | Products | One product shot per beat |
-| 32-36 | Thank you | "شكراً للي اشترى منّا، وللي وثق فينا، وللي بحب YOU BEAUTY" |
-| 36-42 | End card | Logo seal, "ودايماً، إن شاء الله، عند حسن ظنكم", "4 Years of Beauty" |
+| Beats | Song | Section | On screen |
+|---|---|---|---|
+| 0-4 | Intro | Hook | Rose-gold 4 over the copper straightener, "Years of Beauty", "4 سنين من YOU BEAUTY" |
+| 4-8 | First groove | Family | Counter to 50,000 over four hair results, "قدرنا نبني عيلة من" |
+| 8-13 | First groove | Goal and trust | "كان هدفنا منتجات للشعر، مختارة بعناية… وبجودة عالية", then "وهمّنا الوحيد نكسب ثقتكم" |
+| 13-17 | First groove | Thank you | "شكراً للي اشترى منّا، وللي وثق فينا، وللي بحب YOU BEAUTY", one line per beat |
+| 17-20 | Break | Celebrities | One celebrity holding the device, "مشاهير جرّبوا منتجاتنا" |
+| 20-24 | Second groove | Results | Hair results, cut on the beat and the off-beat accents |
+| 24-28 | Second groove | Products | Product shots, "اخترناها إلكم بعناية" |
+| 28-30.4 | Second break | End card | Logo seal, "ودايماً، إن شاء الله، عند حسن ظنكم", "4 Years of Beauty" |
 
-- Tempo is a placeholder until the song is measured. Run `python3 source/beat_sync.py <song> <start>`, then rebuild with `python3 source/build_v2.py <footage> <work> <out.mp4> <bpm> <first_downbeat>`.
+- To use another song, run `source/make_final_v2.sh <song> <footage> <work> <out.mp4>`. It measures the song with `beat_sync.py` and rebuilds. Section lengths are set for this song's breaks, so check them for a new song.
 - The word "Dyson" (دايسون) must not appear. V03 (mirrored box that prints it) and the V11 box shots that show it are not used.
 - V09 was filmed with a mirrored front camera. The build flips it back ("unmirror") so its device text reads correctly.
 - After a footage-only change, add `--reuse-gfx` to skip the graphics render.
@@ -32,7 +33,7 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 
 | Path | What it is |
 |---|---|
-| `exports/video/YOUBEAUTY_4Y_Reel_v2_draft.mp4` | **v2 reel draft**, 20 s, 4-year direction, silent (the song is added in Instagram) |
+| `exports/video/YOUBEAUTY_4Y_Reel_v2_draft.mp4` | **v2 reel**, 20 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
 | `exports/video/03_logo-reveal-3s_FINAL.mp4` | 3 s logo reveal with the brand's logo seal |

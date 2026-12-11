@@ -8,8 +8,8 @@
   Every frame is a pure function of time, so render.js can capture it frame by frame.
   All timings are in beats of the song, so a new tempo or start point only needs a re-render.
   URL parameters:
-    bpm  = song tempo (default 125, a placeholder until the song is measured)
-    off  = time of the first downbeat in seconds (default 0)
+    bpm  = song tempo (default 93.546, measured from the song)
+    off  = time of the first beat in seconds (default 0.441, measured)
     bg   = 1 draws a dark backdrop for previews. The render uses a transparent page.
   The original logo is never drawn here: build_v2.py lays the supplied logo seal on top.
 -->
@@ -70,9 +70,9 @@ body.preview #stage{background:#3a2a2a;}
 </div>
 <script>
 const P = new URLSearchParams(location.search);
-const BPM = +(P.get('bpm') || 125), OFF = +(P.get('off') || 0), SPB = 60 / BPM;
+const BPM = +(P.get('bpm') || 93.546), OFF = +(P.get('off') || 0.441), SPB = 60 / BPM;
 const B = b => OFF + b * SPB;                 // beat number -> seconds
-const TOTAL = 42;                             // beats in the reel
+const TOTAL = 30.4;                           // beats in the reel (ends inside the song's 20 s)
 if (P.get('bg') === '1') document.body.classList.add('preview');
 const $ = id => document.getElementById(id);
 const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
@@ -85,28 +85,29 @@ function win(t, a, b, inD=.3, outD=.25){ if (t < a || t > b) return 0;
 const pulse = (t, c, w) => clamp(1 - Math.abs(t-c)/w);
 
 // ---------- timeline, in beats ----------
-// 0-4 the 4 · 4-8 family of 50,000 · 8-11 our goal · 11-14 your trust · 14-24 celebrities · 24-32 products
-// 32-36 thank you · 36-42 logo seal
+// Built on the song (93.5 BPM, first beat 0.44 s): 0-4 intro · 4-17 first groove · 17-20 break · 20-28 second groove
+// · 28-30.4 second break. 0-4 the 4 · 4-8 family of 50,000 · 8-11 our goal · 11-13 your trust · 13-17 thank you
+// · 17-20 celebrities, holding the device (break) · 20-24 their results · 24-28 products · 28-30.4 logo seal (break)
 const TEXTS = [
   {a:0.75, b:3.55, y:1235, cls:'en onDark', size:50, ls:.42, txt:'Years of Beauty'},
   {a:1.5,  b:3.55, y:1335, cls:'ar onDark', size:50, txt:'4 سنين من YOU BEAUTY'},
   {a:4.15, b:7.8,  y:640,  cls:'ar onDark', size:58, txt:'قدرنا نبني عيلة من'},
   {a:6.6,  b:7.8,  y:1060, cls:'en onDark', size:40, ls:.4, txt:'The YOU BEAUTY Family'},
   {a:8.15, b:10.85,y:1150, cls:'ar b onDark', size:64, txt:'كان هدفنا منتجات للشعر'},
-  {a:8.9,  b:10.85,y:1255, cls:'ar onDark', size:50, txt:'مختارة بعناية… وبجودة عالية'},
-  {a:11.15,b:13.85,y:760,  cls:'ar onDark', size:54, txt:'وهمّنا الوحيد'},
-  {a:11.75,b:13.85,y:885,  cls:'ar b pink', size:100, txt:'نكسب ثقتكم'},
-  {a:14.15,b:17.8, y:335,  cls:'ar onDark', size:46, txt:'مشاهير جرّبوا منتجاتنا'},
-  {a:24.15,b:27.8, y:335,  cls:'ar onDark', size:46, txt:'اخترناها إلكم بعناية'},
-  {a:32.1, b:35.85,y:770,  cls:'ar b onDark', size:62, txt:'شكراً للي اشترى منّا'},
-  {a:33.0, b:35.85,y:880,  cls:'ar b onDark', size:62, txt:'وللي وثق فينا'},
-  {a:34.0, b:35.85,y:990,  cls:'ar b pink', size:62, txt:'وللي بحب YOU BEAUTY'},
-  {a:37.6, b:99,   y:1300, cls:'ar onLight', size:50, txt:'ودايماً، إن شاء الله، عند حسن ظنكم', outD:0},
-  {a:38.4, b:99,   y:1400, cls:'en onLight', size:40, ls:.3, txt:'4 Years of Beauty', outD:0},
+  {a:8.6,  b:10.85,y:1255, cls:'ar onDark', size:50, txt:'مختارة بعناية… وبجودة عالية'},
+  {a:11.1, b:12.85,y:760,  cls:'ar onDark', size:54, txt:'وهمّنا الوحيد'},
+  {a:11.45,b:12.85,y:885,  cls:'ar b pink', size:100, txt:'نكسب ثقتكم'},
+  {a:13.1, b:16.85,y:770,  cls:'ar b onDark', size:62, txt:'شكراً للي اشترى منّا'},
+  {a:14.0, b:16.85,y:880,  cls:'ar b onDark', size:62, txt:'وللي وثق فينا'},
+  {a:15.0, b:16.85,y:990,  cls:'ar b pink', size:62, txt:'وللي بحب YOU BEAUTY'},
+  {a:17.15,b:21.8, y:335,  cls:'ar onDark', size:46, txt:'مشاهير جرّبوا منتجاتنا'},
+  {a:24.1, b:27.45,y:335,  cls:'ar onDark', size:46, txt:'اخترناها إلكم بعناية'},
+  {a:28.55,b:99,   y:1300, cls:'ar onLight', size:50, txt:'ودايماً، إن شاء الله، عند حسن ظنكم', outD:0},
+  {a:29.1, b:99,   y:1400, cls:'en onLight', size:40, ls:.3, txt:'4 Years of Beauty', outD:0},
 ];
-const RULES = [{a:1.0, b:3.55, y:1290, w:300}, {a:38.6, b:99, y:1352, w:300, light:true}];
-const BIG_FLASH = [4, 8, 14, 24, 32, 36];
-const SMALL_FLASH = [15,16,17,18,19,20,21,22,23, 25,26,27,28,29,30,31];
+const RULES = [{a:1.0, b:3.55, y:1290, w:300}, {a:29.2, b:99, y:1352, w:300, light:true}];
+const BIG_FLASH = [4, 8, 13, 20, 24];
+const SMALL_FLASH = [5,6,7, 17, 21,21.5,22,22.5,23,23.5, 25,26,26.5,27];
 
 // ---------- DOM ----------
 const textEls = TEXTS.map(o => { const el = document.createElement('div');
@@ -135,7 +136,7 @@ function star(x,y,r,a){ ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.f
   ctx.globalAlpha=a*.6; ctx.drawImage(glow,-r*1.4,-r*1.4,r*2.8,r*2.8); ctx.restore(); }
 function drawFx(t){
   ctx.clearRect(0,0,1080,1920);
-  const pa = Math.max(win(t,B(0),B(4),.2,.25), .7*win(t,B(36),B(TOTAL)+1,.5,0));
+  const pa = Math.max(win(t,B(0),B(4),.2,.25), .7*win(t,B(28),B(TOTAL)+1,.5,0));
   if (pa > 0) for (let i=0;i<140;i++){ const sp=.012+.03*rnd(i+3), y=((rnd(i+1) - t*sp) % 1 + 1) % 1, x=rnd(i)+.02*Math.sin(t*.7+i);
     const sz=4+16*Math.pow(rnd(i+7),2), tw=.45+.55*Math.sin(t*(1.5+2*rnd(i+5))+i);
     ctx.globalAlpha=pa*clamp(tw)*(.35+.65*rnd(i+11)); ctx.drawImage(glow,x*1080-sz,y*1920-sz,sz*2,sz*2); }
@@ -144,14 +145,14 @@ function drawFx(t){
   if (sb > 0) for (let i=0;i<18;i++){ const ph = clamp((t-land)/(1.2+rnd(i+61))); const an = rnd(i+63)*Math.PI*2, d = 120+330*ph*rnd(i+65);
     star(540+Math.cos(an)*d*1.6, 880+Math.sin(an)*d, 8+18*rnd(i+67), sb*Math.sin(Math.PI*clamp(ph*1.6))); }
   // confetti over the logo seal
-  const c0 = B(36.2), c1 = B(39);
+  const c0 = B(28.1), c1 = B(30.2);
   if (t > c0) for (let i=0;i<150;i++){ const born=c0+(c1-c0)*rnd(i+21); if (t<born) continue; const age=t-born;
     const y=-60+age*(240+260*rnd(i+23)), x=rnd(i+25)*1080+40*Math.sin(age*(1.5+rnd(i+27)*2)+i);
     if (y>1980) continue; ctx.save(); ctx.translate(x,y); ctx.rotate(age*(2+4*rnd(i+29))+i);
     ctx.scale(1, Math.cos(age*(3+4*rnd(i+31))+i)); ctx.globalAlpha=.85;
     ctx.fillStyle=CONF[Math.floor(rnd(i+33)*CONF.length)]; const w=10+10*rnd(i+35), h=w*(.35+.3*rnd(i+37));
     ctx.fillRect(-w/2,-h/2,w,h); ctx.restore(); }
-  const sa = .85*win(t,B(36.5),B(TOTAL)+1,.6,0);
+  const sa = .85*win(t,B(28.3),B(TOTAL)+1,.6,0);
   if (sa > 0) for (let i=0;i<22;i++){ const per=1.6+1.4*rnd(i+41), ph=((t+per*rnd(i+43))%per)/per;
     star(90+900*rnd(i+45), 240+1250*rnd(i+47), 10+20*rnd(i+49), sa*Math.sin(ph*Math.PI)); }
   ctx.globalAlpha=1;
@@ -161,10 +162,10 @@ function drawFx(t){
 function renderAt(t){
   // backdrops: the opening is dimmed so the rose-gold 4 reads over bright footage
   $('dim').style.opacity = clamp(lerp(.62, .38, clamp((t-B(1))/(SPB*2)))) * (t < B(4) ? 1 : 0);
-  $('scrimMid').style.opacity = Math.max(win(t,B(4),B(8),.15,.15), win(t,B(11),B(14),.15,.15), win(t,B(32),B(36),.15,.15));
+  $('scrimMid').style.opacity = Math.max(win(t,B(4),B(8),.15,.15), win(t,B(11),B(17),.15,.15));
   $('scrimLow').style.opacity = win(t,B(8),B(11),.15,.15);
-  $('scrimTop').style.opacity = Math.max(win(t,B(14),B(18),.15,.25), win(t,B(24),B(28),.15,.25));
-  const blush = clamp((t-B(35.6))/(SPB*1.2));
+  $('scrimTop').style.opacity = Math.max(win(t,B(17),B(21.8),.15,.25), win(t,B(24),B(27.5),.15,.25));
+  const blush = clamp((t-B(27.6))/(SPB*1.0));
   $('blush').style.opacity = blush; $('vignette').style.opacity = blush > .5 ? 0 : .9;
   silk.forEach((s,i) => { s.el.style.transform = 'translate('+(s.x+s.ax*Math.sin(t*s.sp*2*Math.PI/3+i))+'px,'+(s.y+s.ay*Math.cos(t*s.sp*2*Math.PI/3+i*2))+'px)'; });
 
@@ -173,8 +174,8 @@ function renderAt(t){
   if (t < B(4)) {
     const ap = easeOut((t-B(0))/(SPB*1.3)), fly = easeInOut((t-B(3.4))/(SPB*0.6));
     o = ap*(1-fly); s = lerp(1.32,1,ap) + fly*1.2; blur = (1-ap)*22 + fly*14; sweep = (t-B(.5))/(SPB*3);
-  } else if (t >= B(36)) {
-    const ap = easeOut((t-B(36.3))/(SPB*1.6)); o = ap; s = lerp(.42,.5,ap); y = 40; blur = (1-ap)*12; sweep = (t-B(36.5))/(SPB*3);
+  } else if (t >= B(28)) {
+    const ap = easeOut((t-B(28.05))/(SPB*1.3)); o = ap; s = lerp(.42,.5,ap); y = 40; blur = (1-ap)*12; sweep = (t-B(28.2))/(SPB*3);
   }
   f.style.display = o > 0 ? 'block' : 'none';
   if (o > 0) { f.style.opacity = o; f.style.top = y+'px'; f.style.transform = 'scale('+s+')';
