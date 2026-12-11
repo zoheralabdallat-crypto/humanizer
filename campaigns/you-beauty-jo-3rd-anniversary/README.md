@@ -4,7 +4,28 @@ Production package for the 3rd anniversary Instagram Reel, Story teaser, cover a
 
 Start with [`PRODUCTION-BIBLE.md`](PRODUCTION-BIBLE.md). It holds the concept, voice-over script, frame-by-frame timeline, on-screen text, audio plan, asset list, editing steps and the QC report. The CapCut steps are in [`CAPCUT-GUIDE.md`](CAPCUT-GUIDE.md) (Arabic).
 
-## Status: v2, the 4-year reel (current direction)
+## Status: v4, the 4-year script video (current direction)
+
+The client sent a full script and asked for: no song, no opening hook, the whole script on screen from the first line to the last, mostly product shots, and up to 50 s. The video is 49.8 s, 1080x1920, 30 fps, with a silent audio track. Licensed music can be added in Instagram.
+
+| Seconds | Script | Pictures |
+|---|---|---|
+| 0-1.8 | "كانت مجرد فكرة…" | Copper straightener, close up |
+| 1.8-4.4 | "واليوم صارت عيلة من 49 ألف!" (counter to 49) | Three customers, three products |
+| 4.4-11.6 | 4 years since YOU BEAUTY JO launched, the celebration, the 24-hour gift | The YOU BEAUTY bag, a hot air brush, the gift bag |
+| 11.6-15.8 | "أربع سنين من الجمال… من الثقة… من النجاح" | Curling wand, multi-styler, hot air brush |
+| 15.8-21.5 | Products chosen with care, quality, fair prices, a real warranty | Straightener, styler set, dryer |
+| 21.5-29.9 | Every girl who trusted us, thank you, your trust, we will grow | Customers with the products |
+| 29.9-42.8 | Our promise, our achievement, real beauty, "كوني إنتِ…" | Products and hair results |
+| 42.8-46.9 | "JUST BE YOU." "جمالك ينبع من داخلك." "صبايا، احتفلوا معنا…" | Hair results, confetti |
+| 46.9-49.8 | "اطلبي هسّا… الهدية لمدة 24 ساعة فقط!" | Blush end card with the logo seal |
+
+- Build: `python3 source/build_v4.py <footage> <work> <out.mp4>`. The text and timing live in `CARDS` in `source/engine5.html`; the shots live in `SHOTS` in `source/build_v4.py`. Keep the two in step.
+- V05 and V12 were filmed with a mirrored camera (the bag text reads backwards). The build flips them back. V12's Instagram watermark then reads backwards, so a patch of plain wall hides it on the bag shot only.
+- Not used: V05 after 5.1 s (the box has a "دايسون Original" sticker), V11 before 8.2 s or between 10.0 and 12.5 s (box text), V03, V06, V07.
+- The script adds a 24-hour gift and "اطلبي هسّا". The first brief ruled out purchase calls; the client asked for these lines in the new script. Confirm the gift offer and the 49,000 figure before publishing.
+
+## Status of v2, the 4-year reel on the song (replaced by v4)
 
 The client changed the brief: the brand turns **4**, the reel follows the song they chose ("Original audio" with JD Habibi, 20 s), and the client adds that song inside Instagram, starting at 0:00. The song was measured at 93.55 BPM with its first beat at 0.441 s. The reel is 30.4 beats long (19.95 s) and carries no audio of its own.
 
@@ -33,7 +54,8 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 
 | Path | What it is |
 |---|---|
-| `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | **4-year reel**, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | **4-year script video**, 49.8 s, the full script on screen over product footage, no song |
+| `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | v2 4-year reel, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
 | `exports/video/03_logo-reveal-3s_FINAL.mp4` | 3 s logo reveal with the brand's logo seal |
@@ -53,12 +75,14 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `source/engine4.html` | v2 graphics layer. Every timing is in beats of the song |
 | `source/build_v2.py` | Cuts the v2 reel on the beat grid and lays the graphics and logo seal on top |
 | `source/beat_sync.py` | Measures a song's tempo and beats so the cuts land on them |
+| `source/engine5.html` | v4 graphics layer: the script cards, the 49 counter, confetti and the end card. Timings are in seconds |
+| `source/build_v4.py` | Cuts the v4 product footage and lays the graphics and logo seal on top |
 
 ## Rules this package keeps
 
 - No product, logo, customer message or person is AI-generated. Every picture comes from the supplied videos.
 - The logo is a crop of the brand's own outro (V11), unchanged in shape and colour.
-- No prices, discounts or purchase calls. V06 is excluded because a price is on every frame; the price line in V07 is cropped out.
+- No prices or discounts. V06 is excluded because a price is on every frame; the price line in V07 is cropped out. The v4 purchase call and gift come from the client's own script.
 - Raw footage is not committed. Keep it outside the repo.
 
 ## Re-render

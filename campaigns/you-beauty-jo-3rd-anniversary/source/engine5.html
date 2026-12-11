@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>YOU BEAUTY JO, 4 years: script video graphics layer</title>
+<!--
+  Graphics layer for the 4-year script video (no song), laid over real footage by build_v4.py.
+  Every frame is a pure function of time in seconds, so render.js can capture it frame by frame.
+  The on-screen text is the client's script, word for word, from the first line to the last.
+  URL parameters:
+    bg = 1 draws a dark backdrop for previews. The render uses a transparent page.
+  The original logo is never drawn here: build_v4.py lays the supplied logo seal on top.
+-->
+<style>
+@font-face{font-family:Alexandria;font-weight:500;src:url(fonts/alexandria-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41;}
+@font-face{font-family:Alexandria;font-weight:600;src:url(fonts/alexandria-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41;}
+@font-face{font-family:Alexandria;font-weight:500;src:url(fonts/alexandria-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Alexandria;font-weight:600;src:url(fonts/alexandria-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Cormorant;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2');}
+:root{--ivory:#FFF8F0;--hl:#FF8DB3;--brand:#E2577E;--berry:#5E2440;}
+html,body{margin:0;padding:0;background:transparent;}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-variant-numeric:lining-nums tabular-nums;}
+body.preview #stage{background:#3a2a2a;}
+.layer{position:absolute;inset:0;}
+#scrim{position:absolute;left:0;right:0;height:820px;
+  background:linear-gradient(180deg,rgba(10,5,7,0) 0%,rgba(10,5,7,.5) 30%,rgba(10,5,7,.58) 55%,rgba(10,5,7,.5) 72%,rgba(10,5,7,0) 100%);}
+#vignette{background:radial-gradient(120% 90% at 50% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.38) 100%);}
+#blush{background:linear-gradient(170deg,#FFF3F7 0%,#FBD3E3 38%,#F8BCD5 70%,#F2A9C6 100%);overflow:hidden;}
+.silk{position:absolute;border-radius:50%;filter:blur(70px);}
+#flash{background:radial-gradient(80% 60% at 50% 45%,rgba(255,240,230,1),rgba(255,214,200,.5) 55%,rgba(255,200,190,0));}
+.card{position:absolute;left:0;right:0;}
+.ln{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;direction:rtl;
+  font-family:Alexandria;font-weight:500;color:var(--ivory);
+  text-shadow:0 4px 24px rgba(0,0,0,.65),0 1px 3px rgba(0,0,0,.5);}
+.ln.b{font-weight:600;}
+.ln .hl{color:var(--hl);}
+.ln.light{color:var(--berry);text-shadow:0 2px 14px rgba(255,255,255,.55);}
+.ln .gold,.gold{font-family:Cormorant;font-weight:600;
+  background:linear-gradient(105deg,#8a5444 0%,#d29a86 14%,#f6d2c0 26%,#fffaf5 34%,#f3c5b1 42%,#c58472 54%,#e8b7a3 66%,#fff1e8 76%,#d39a86 88%,#9a5f4f 100%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 0 22px rgba(255,200,175,.45)) drop-shadow(0 10px 24px rgba(0,0,0,.45));}
+.ln.en{font-family:Cormorant;font-weight:600;direction:ltr;letter-spacing:.06em;}
+.pill{display:inline-block;padding:0 54px;border-radius:999px;background:var(--brand);color:#fff;text-shadow:none;
+  box-shadow:0 14px 34px rgba(94,36,64,.28),inset 0 0 0 2px rgba(255,255,255,.35);}
+.rule{position:absolute;left:50%;height:2px;transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(201,139,121,0),#e2a58f,rgba(201,139,121,0));}
+.rule::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;background:var(--brand);transform:translateX(-50%) rotate(45deg);}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scrim"></div>
+  <div id="vignette" class="layer"></div>
+  <div id="blush" class="layer"><div class="silk" id="s1"></div><div class="silk" id="s2"></div><div class="silk" id="s3"></div><div class="silk" id="s4"></div></div>
+  <canvas id="fx" class="layer" width="1080" height="1920"></canvas>
+  <div id="cards"></div>
+  <div id="flash" class="layer"></div>
+</div>
+<script>
+const P = new URLSearchParams(location.search);
+if (P.get('bg') === '1') document.body.classList.add('preview');
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
+const lerp = (a,b,p) => a + (b-a)*p;
+const easeOut = p => 1 - Math.pow(1-clamp(p), 3);
+const easeInOut = p => { p = clamp(p); return p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2, 3)/2; };
+const rnd = i => { const x = Math.sin(i*127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function win(t, a, b, inD=.3, outD=.2){ if (t < a || t > b) return 0;
+  return Math.min(easeOut((t-a)/inD), outD > 0 ? easeOut((b-t)/outD) : 1); }
+const pulse = (t, c, w) => clamp(1 - Math.abs(t-c)/w);
+
+// ---------- timeline, in seconds ----------
+// The client's script, word for word. *word* marks a pink highlight. Each card holds one sentence
+// or one part of it, timed by its word count. cy = vertical centre of the text block.
+const TOTAL = 49.8, END = 46.9, LOGO = 47.1;   // END: blush end card fades in. LOGO: the seal (build_v4.py)
+const LOW = 1290;
+const CARDS = [
+  {a:0.00,  b:1.80,  lines:[{t:'كانت مجرد فكرة…', s:68, b:1}]},
+  {a:1.80,  b:4.40,  counter:true, lines:[{t:'واليوم صارت عيلة من', s:58}]},
+  {a:4.40,  b:7.10,  lines:[{t:'وبمناسبة مرور 4 سنين', s:56}, {t:'على انطلاقة *YOU BEAUTY JO*،', s:56}]},
+  {a:7.10,  b:8.80,  confetti:true, lines:[{t:'قررنا نحتفل معكم', s:58}, {t:'*بطريقة غير!*', s:72, b:1}]},
+  {a:8.80,  b:11.60, lines:[{t:'*هدية* لكل صبية بتطلب منّا', s:58, b:1}, {t:'خلال الـ24 ساعة الجايّة!', s:56}]},
+  {a:11.60, b:15.80, lines:[{t:'أربع سنين من *الجمال…*', s:56, d:0}, {t:'أربع سنين من *الثقة…*', s:56, d:1.2},
+                            {t:'وأربع سنين من *النجاح* اللي صنعناه معكم.', s:52, d:2.4}]},
+  {a:15.80, b:18.20, lines:[{t:'من أول يوم، كان هدفنا', s:56}, {t:'نقدملِك منتجات *مختارة بعناية*،', s:56}]},
+  {a:18.20, b:19.70, lines:[{t:'بجودة بتستاهليها،', s:58}, {t:'وأسعار منافسة،', s:58}]},
+  {a:19.70, b:21.50, lines:[{t:'و*كفالة حقيقية*', s:62, b:1}, {t:'بتضمنلك راحة البال.', s:56}]},
+  {a:21.50, b:24.30, lines:[{t:'لكل صبية وثقت فينا،', s:54}, {t:'اختارت منتجاتنا،', s:54, d:.5}, {t:'وكانت جزء من رحلتنا…', s:54, d:1.0}]},
+  {a:24.30, b:26.00, flash:true, lines:[{t:'من القلب،', s:58}, {t:'*شكراً إلكِ.*', s:100, b:1, d:.25}]},
+  {a:26.00, b:27.40, lines:[{t:'*ثقتكم* هي سر نجاحنا،', s:62, b:1}]},
+  {a:27.40, b:29.90, lines:[{t:'ومعكم رح نكبر ونطوّر ونقدّم', s:56}, {t:'كل ما يستحق جمالكم.', s:56}]},
+  {a:29.90, b:32.20, lines:[{t:'ووعدنا إلكم إنّا نضل', s:56}, {t:'دايماً عند *حسن ظنكم.*', s:60, b:1}]},
+  {a:32.20, b:34.00, lines:[{t:'أكبر إنجاز إلنا؟', s:58}, {t:'*ثقتكم فينا.*', s:84, b:1, d:.35}]},
+  {a:34.00, b:35.60, lines:[{t:'ومعكم…', s:58}, {t:'قصتنا لسه *بأولها.*', s:62, b:1}]},
+  {a:35.60, b:37.70, lines:[{t:'لأننا بنؤمن إن جمالك الحقيقي', s:54}, {t:'ببلّش *من جوّاتك*،', s:58, b:1}]},
+  {a:37.70, b:40.30, lines:[{t:'وإنك مش بحاجة تكوني مثل أي حدا', s:54}, {t:'حتى تكوني *جميلة.*', s:60, b:1}]},
+  {a:40.30, b:42.80, lines:[{t:'*كوني إنتِ…*', s:76, b:1}, {t:'بتفاصيلك، بشخصيتك،', s:54, d:.55}, {t:'وبجمالك اللي ما بشبه حدا.', s:54, d:1.05}]},
+  {a:42.80, b:45.00, flash:true, slogan:true, lines:[{t:'JUST BE YOU.', s:128, en:1}, {t:'جمالك ينبع من داخلك.', s:56, d:.5}]},
+  {a:45.00, b:46.90, confetti:true, lines:[{t:'صبايا، احتفلوا معنا', s:58}, {t:'وخلي *هديتكم علينا!*', s:62, b:1}]},
+  // end card on blush, under the logo seal (the seal sits at y 756-1140)
+  {a:47.45, b:99,    end:true, cy:1360, lines:[{t:'اطلبي هسّا…', s:60, b:1, pill:1}, {t:'الهدية لمدة 24 ساعة فقط!', s:52, d:.3, light:1}]},
+];
+const FLASH = [1.8, 8.8, 24.3, 42.8];
+
+// ---------- DOM ----------
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const mark = s => esc(s).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
+const MAXW = 840;
+CARDS.forEach(c => {
+  c.el = document.createElement('div'); c.el.className = 'card'; $('cards').appendChild(c.el);
+  c.lineEls = c.lines.map(l => { const el = document.createElement('div');
+    el.className = 'ln' + (l.b ? ' b' : '') + (l.en ? ' en' : '') + (l.light ? ' light' : '');
+    el.style.fontSize = l.s + 'px';
+    el.innerHTML = l.en ? '<span class="gold">' + esc(l.t) + '</span>' : l.pill ? '<span class="pill">' + esc(l.t) + '</span>' : mark(l.t);
+    c.el.appendChild(el); return el; });
+  if (c.counter) { const el = document.createElement('div'); el.className = 'ln b';
+    el.innerHTML = '<span class="gold" id="num" style="font-size:190px">49</span><span style="font-size:96px">&nbsp;ألف!</span>';
+    c.el.appendChild(el); c.lineEls.push(el); c.lines.push({s:190, d:.25, counter:true}); }
+});
+
+function layout(){
+  CARDS.forEach(c => {
+    c.lineEls.forEach((el, i) => { if (!c.lines[i].counter) el.style.fontSize = c.lines[i].s + 'px'; });
+    const hs = c.lines.map(l => l.counter ? 230 : l.s * (l.pill ? 1.9 : 1.5));
+    const gap = 6, H = hs.reduce((a,b) => a+b, 0) + gap*(hs.length-1);
+    let y = (c.cy || LOW) - H/2;
+    c.lineEls.forEach((el, i) => { el.style.top = y + 'px'; el.style.height = hs[i] + 'px'; el.style.lineHeight = hs[i] + 'px'; y += hs[i] + gap; });
+    c.top = (c.cy || LOW) - H/2; c.H = H;
+  });
+}
+function fit(){
+  // measure each line's real width with a probe and scale the font down to MAXW
+  const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;';
+  document.body.appendChild(probe);
+  CARDS.forEach(c => c.lineEls.forEach((el, i) => { const l = c.lines[i]; if (l.counter) return;
+    probe.className = el.className; probe.style.fontSize = l.s + 'px'; probe.style.direction = 'rtl'; probe.innerHTML = el.innerHTML;
+    const w = probe.getBoundingClientRect().width;
+    if (w > MAXW) l.s = Math.floor(l.s * MAXW / w); }));
+  probe.remove();
+}
+
+const silk = [
+  {el:$('s1'), w:900,h:700, c:'rgba(255,255,255,.85)', x:-120,y:120, ax:60, ay:40, sp:.21},
+  {el:$('s2'), w:800,h:900, c:'rgba(232,63,143,.25)', x:520,y:900, ax:70, ay:60, sp:.17},
+  {el:$('s3'), w:1000,h:520, c:'rgba(255,236,226,.9)', x:80,y:1250, ax:90, ay:30, sp:.13},
+  {el:$('s4'), w:700,h:700, c:'rgba(243,210,193,.7)', x:560,y:-60, ax:50, ay:70, sp:.19},
+];
+silk.forEach(s => { s.el.style.width=s.w+'px'; s.el.style.height=s.h+'px'; s.el.style.background=s.c; });
+
+// ---------- canvas fx ----------
+const cv = $('fx'), ctx = cv.getContext('2d');
+const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+{ const g = glow.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,246,236,1)'); gr.addColorStop(.25,'rgba(255,214,192,.75)'); gr.addColorStop(1,'rgba(255,190,170,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64); }
+const CONF = ['#E8B4A0','#F3D2C1','#C98B79','#F8BCD5','#FFF1E6','#B87363','#E2577E'];
+function star(x,y,r,a){ ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.fillStyle='#fff6ee';
+  ctx.beginPath(); for(let i=0;i<8;i++){const rr=i%2?r*.18:r, an=i*Math.PI/4; ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);} ctx.fill();
+  ctx.globalAlpha=a*.6; ctx.drawImage(glow,-r*1.4,-r*1.4,r*2.8,r*2.8); ctx.restore(); }
+function confetti(t, c0, c1, n, seed){
+  if (t < c0) return;
+  for (let i=0;i<n;i++){ const k=i+seed, born=c0+(c1-c0)*rnd(k+21); if (t<born) continue; const age=t-born;
+    const y=-60+age*(260+280*rnd(k+23)), x=rnd(k+25)*1080+40*Math.sin(age*(1.5+rnd(k+27)*2)+i);
+    if (y>1980) continue; ctx.save(); ctx.translate(x,y); ctx.rotate(age*(2+4*rnd(k+29))+i);
+    ctx.scale(1, Math.cos(age*(3+4*rnd(k+31))+i)); ctx.globalAlpha=.85;
+    ctx.fillStyle=CONF[Math.floor(rnd(k+33)*CONF.length)]; const w=10+10*rnd(k+35), h=w*(.35+.3*rnd(k+37));
+    ctx.fillRect(-w/2,-h/2,w,h); ctx.restore(); }
+}
+function drawFx(t){
+  ctx.clearRect(0,0,1080,1920);
+  // soft floating light at the opening and on the end card
+  const pa = Math.max(.8*win(t,0,1.9,.3,.3), .7*win(t,END,TOTAL+1,.5,0));
+  if (pa > 0) for (let i=0;i<120;i++){ const sp=.012+.03*rnd(i+3), y=((rnd(i+1) - t*sp) % 1 + 1) % 1, x=rnd(i)+.02*Math.sin(t*.7+i);
+    const sz=4+15*Math.pow(rnd(i+7),2), tw=.45+.55*Math.sin(t*(1.5+2*rnd(i+5))+i);
+    ctx.globalAlpha=pa*clamp(tw)*(.35+.65*rnd(i+11)); ctx.drawImage(glow,x*1080-sz,y*1920-sz,sz*2,sz*2); }
+  // sparkle burst when the counter lands on 49
+  const land = 3.2, sb = win(t, land, 4.4, .08, .3);
+  if (sb > 0) for (let i=0;i<18;i++){ const ph = clamp((t-land)/(1.1+rnd(i+61))); const an = rnd(i+63)*Math.PI*2, d = 110+300*ph*rnd(i+65);
+    star(540+Math.cos(an)*d*1.6, 1400+Math.sin(an)*d*.7, 8+16*rnd(i+67), sb*Math.sin(Math.PI*clamp(ph*1.6))); }
+  // confetti for "we decided to celebrate", "celebrate with us" and the end card
+  confetti(t, 7.15, 8.3, 110, 0);
+  confetti(t, 45.05, 46.6, 90, 300);
+  confetti(t, END, TOTAL - 1.2, 140, 600);
+  const sa = .85*win(t,END+.3,TOTAL+1,.6,0);
+  if (sa > 0) for (let i=0;i<20;i++){ const per=1.6+1.4*rnd(i+41), ph=((t+per*rnd(i+43))%per)/per;
+    star(90+900*rnd(i+45), 240+1250*rnd(i+47), 10+18*rnd(i+49), sa*Math.sin(ph*Math.PI)); }
+  ctx.globalAlpha=1;
+}
+
+// ---------- frame ----------
+function renderAt(t){
+  const blush = clamp((t-END)/.45);
+  $('blush').style.opacity = blush; $('vignette').style.opacity = blush > .5 ? 0 : 1;
+  silk.forEach((s,i) => { s.el.style.transform = 'translate('+(s.x+s.ax*Math.sin(t*s.sp*2*Math.PI/3+i))+'px,'+(s.y+s.ay*Math.cos(t*s.sp*2*Math.PI/3+i*2))+'px)'; });
+
+  let scrim = 0, scy = LOW;
+  CARDS.forEach(c => {
+    const out = c.end ? 0 : .2, v = win(t, c.a, c.b, .2, out);
+    c.el.style.display = v > 0 ? 'block' : 'none';
+    if (v <= 0) return;
+    if (!c.end) { scrim = Math.max(scrim, v); scy = (c.cy || LOW); }
+    c.lineEls.forEach((el, i) => { const l = c.lines[i], st = c.a + .12 + (l.d ?? i*.12);
+      const p = easeOut((t-st)/.45), o = clamp((t-st)/.3) * v;
+      el.style.opacity = o; el.style.transform = 'translateY('+((1-p)*22)+'px)' + (l.en ? ' scale('+lerp(1.12,1,p)+')' : '');
+      el.style.filter = 'blur('+((1-p)*7).toFixed(2)+'px)';
+      if (l.en) { const g = el.firstElementChild; g.style.backgroundPosition = (95 - 70*easeInOut((t-st)/1.6)) + '% 0'; } });
+    if (c.counter) { const st = c.a + .35, p = easeOut((t-st)/1.05), n = Math.round(49*p);
+      const num = $('num'); num.textContent = String(n); const hit = pulse(t, st+1.05, .35);
+      num.style.backgroundPosition = (95 - 70*easeInOut((t-st)/1.8)) + '% 0';
+      num.parentElement.style.transform = 'scale('+(1+.06*hit)+')'; }
+  });
+  $('scrim').style.opacity = scrim; $('scrim').style.top = (scy - 410) + 'px';
+
+  const fl = Math.max(0, ...FLASH.map(f => pulse(t, f, .22)));
+  $('flash').style.opacity = clamp(.38*fl);
+  drawFx(t);
+}
+window.CFG_DUR = TOTAL;
+window.renderAt = renderAt;
+window.ready = document.fonts.ready.then(() => { fit(); layout(); renderAt(0); return true; });
+</script>
+</body>
+</html>
