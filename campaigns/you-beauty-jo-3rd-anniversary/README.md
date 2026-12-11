@@ -21,8 +21,9 @@ The client sent a full script and asked for: no song, no opening hook, the whole
 | 46.9-49.8 | "اطلبي هسّا… الهدية لمدة 24 ساعة فقط!" | Blush end card with the logo seal |
 
 - Build: `python3 source/build_v4.py <footage> <work> <out.mp4>`. The text and timing live in `CARDS` in `source/engine5.html`; the shots live in `SHOTS` in `source/build_v4.py`. Keep the two in step.
-- V05 and V12 were filmed with a mirrored camera (the bag text reads backwards). The build flips them back. V12's Instagram watermark then reads backwards, so a patch of plain wall hides it on the bag shot only.
-- Not used: V05 after 5.1 s (the box has a "دايسون Original" sticker), V11 before 8.2 s or between 10.0 and 12.5 s (box text), V03, V06, V07.
+- V05, V09 and V12 were filmed with a mirrored camera (the bag and device text read backwards). The build flips them back. V12's Instagram watermark then reads backwards, so a patch of plain wall hides it on the bag shot only.
+- Not used: V05 after 5.1 s (the box has a "دايسون Original" sticker), V11 before 8.2 s or between 10.0 and 12.5 s (box text), V09 after 7.0 s in its horizontal shot (6.03-8.87 s: the device end prints the excluded name upside down from about 7.1 s), V03, V06, V07.
+- Every frame that shows a device or packaging was checked zoomed in, upright and upside down. The only printed text left is ENZO, "AIR R"/"AIR L" and the regulatory label (CE, "ENZO HOT AIR STYLER").
 - The script adds a 24-hour gift and "اطلبي هسّا". The first brief ruled out purchase calls; the client asked for these lines in the new script. Confirm the gift offer and the 49,000 figure before publishing.
 
 ## Status of v2, the 4-year reel on the song (replaced by v4)

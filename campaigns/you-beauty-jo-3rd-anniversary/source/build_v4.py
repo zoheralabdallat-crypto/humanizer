@@ -31,7 +31,8 @@ FIX = dict(bf.CROP, unmirror='hflip', v12_fix='hflip,delogo=x=44:y=296:w=192:h=1
 # own cuts (V02 6.73, V04 6.4-7.3, V05 2.2/5.1/6.73, V09 1.4/2.3/4.5/6.03/8.87/11.27/12.67, V10 4.3, V11 8.2/10.07/12.57/13.97).
 # Checked frame by frame: no shot shows the word "Dyson" (Arabic or English), a price, or mirrored product text.
 # Not used: V03 (mirrored box that prints "Dyson"), V05 after 5.1 s (box sticker "Dyson Original"),
-# V06 (price on every frame), V07 (price line), V11 before 8.2 s or between 10.0 and 12.5 s (box text).
+# V06 (price on every frame), V07 (price line), V11 before 8.2 s or between 10.0 and 12.5 s (box text),
+# V09 after 7.0 s in the horizontal shot (6.03-8.87 s): the device end prints "Dyson" upside down from about 7.1 s.
 SHOTS = [
     # 0.0  "It was just an idea"
     ('V11', 14.0, 1.80, None, .06),
@@ -52,12 +53,12 @@ SHOTS = [
     # 19.7 "a real warranty"
     ('V10', 5.4, 1.80, None, .05),
     # 21.5 "every girl who trusted us"
-    ('V02', 5.0, 1.40, None, .05), ('V09', 7.4, 1.40, 'unmirror', .05),
+    ('V02', 5.0, 1.70, None, .05), ('V04', 5.35, 1.10, 'v04_nobanner', .05),
     # 24.3 "from the heart, thank you"
     ('V09', 12.7, 1.70, 'unmirror', .05),
     # 26.0 "your trust is our secret", "we will grow"
     ('V04', 0.3, 1.40, 'v04_nobanner', .05),
-    ('V02', 8.0, 1.30, None, .05), ('V09', 6.1, 1.20, 'unmirror', .05),
+    ('V02', 8.0, 1.60, None, .05), ('V09', 6.08, 0.90, 'unmirror', .05),  # must end before 7.0 s (see above)
     # 29.9 "our promise"
     ('V04', 10.9, 1.15, 'v04_nobanner', .05), ('V10', 0.0, 1.15, None, .05),
     # 32.2 "our biggest achievement", "our story has just begun"
@@ -67,7 +68,7 @@ SHOTS = [
     ('V01', 5.6, 2.10, None, .05),
     ('V09', 11.35, 0.87, 'unmirror', .05), ('V08', 2.3, 0.87, None, .05), ('V04', 13.6, 0.86, 'v04_nobanner', .05),
     # 40.3 "be you", 42.8 JUST BE YOU
-    ('V10', 1.2, 1.45, None, .05), ('V02', 9.4, 1.05, None, .05),
+    ('V10', 1.2, 1.45, None, .05), ('V02', 9.65, 1.05, None, .05),
     ('V01', 2.9, 2.20, None, .05),
     # 45.0 "celebrate with us", then under the blush end card
     ('V04', 1.75, 2.45, 'v04_nobanner', .05),
