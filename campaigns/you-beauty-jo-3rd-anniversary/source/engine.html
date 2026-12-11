@@ -7,7 +7,8 @@
   Motion engine for the YOU BEAUTY JO 3rd anniversary campaign.
   Every frame is a pure function of time, so render.js can capture it frame by frame.
   URL parameters:
-    mode  = reel | story | logo | cover | overlay
+    mode  = reel | story | logo | cover | overlay | final
+    src   = reel | story  (final and overlay modes: which timeline to use)
     guide = 1  shows shot placeholders, the VO strip and labels (animatic). 0 = clean plate.
     safe  = 1  draws Instagram safe zones.
     id    = text id (overlay mode only).
@@ -290,8 +291,11 @@ cover:{
 };
 // overlay mode re-uses the reel layout and shows a single text at full opacity on a transparent page
 const isOverlay = MODE === 'overlay';
-const C = isOverlay ? CFG[P.get('src') || 'reel'] : CFG[MODE];
-if (isOverlay) document.body.classList.add('transparent');
+// final: graphics only (text, scrims, light, confetti) on a transparent page, laid over real footage in ffmpeg
+const FINAL = MODE === 'final';
+const C = (isOverlay || FINAL) ? CFG[P.get('src') || 'reel'] : CFG[MODE];
+if (isOverlay || FINAL) document.body.classList.add('transparent');
+if (FINAL) { C.grain = () => 0; C.cards = []; }
 
 // ---------- build DOM ----------
 const textEls = C.texts.map(o => {
@@ -312,6 +316,7 @@ const cardEls = C.cards.map((c,i) => {
   el.style.left = c.x + 'px'; $('cards').appendChild(el); return el;
 });
 if (!GUIDE) { $('shotLabel').style.display='none'; $('logoSlot').style.visibility='hidden'; }
+if (FINAL) ['bgDark','bgPlum','bgBlush','shot','bloom','logoHalo','logoSlot','black','cards','guide'].forEach(k => $(k).style.display='none');
 if (GUIDE && MODE !== 'cover') $('guide').style.display = 'block';
 if (SAFE) {
   const s = $('safe'); s.style.display='block';
@@ -385,7 +390,7 @@ function renderAt(t){
   $('black').style.opacity = clamp(C.black(t));
   $('bloom').style.opacity = clamp(C.bloom(t));
   // shot placeholder
-  const sh = C.shots.find(s => t >= s[0] && t < s[1]);
+  const sh = FINAL ? null : C.shots.find(s => t >= s[0] && t < s[1]);  // final mode: real footage replaces the placeholder
   if (sh) { const p = (t-sh[0])/(sh[1]-sh[0]);
     $('shot').style.display='block'; $('shotInner').style.background = TONES[sh[4]];
     $('shotInner').style.transform = 'scale('+(1+.06*p)+') translateY('+(-14*p)+'px)';
@@ -408,7 +413,7 @@ function renderAt(t){
     el.style.opacity = clamp(p)*out; el.style.top = (c.y + (1-p)*60 + 6*Math.sin(t*1.3+i)) + 'px';
     el.style.transform = 'rotate('+c.r+'deg) scale('+(.94+.06*p)+')'; });
   // the rose-gold 3
-  const th = C.three(t);
+  const th = FINAL ? {o:0} : C.three(t);
   if (th.o > 0) { const e = $('three'); e.style.display='block'; e.style.opacity = th.o;
     e.classList.toggle('deep', bg.blush > .5); e.style.top = th.y+'px'; e.style.transform = 'scale('+th.s+')';
     e.style.backgroundPosition = (95 - 70*easeInOut(th.sweep ?? .5)) + '% 0';

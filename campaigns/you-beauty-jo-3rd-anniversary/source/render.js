@@ -3,6 +3,8 @@
 //   node render.js video <mode> <guide 0|1> <out.mp4> [start] [end]
 //   node render.js still <mode> <guide 0|1> <out.png> <time> [safe 0|1]
 //   node render.js overlay <textId> <out.png> [reel|story]
+//   node render.js alpha <reel|story> <out.mov> <start> <end>   graphics-only layer with alpha
+//   node render.js asset <medallion|reply> <out.png>
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -53,9 +55,37 @@ async function overlay(id, out, src) {
   await browser.close();
 }
 
+async function alpha(src, out, start, end) {
+  const { browser, page } = await open(`mode=final&src=${src}`);
+  const frames = Math.round((end - start) * FPS);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
+    '-c:v', 'png', '-pix_fmt', 'rgba', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const stage = await page.$('#stage');
+  for (let f = 0; f < frames; f++) {
+    await page.evaluate(t => window.renderAt(t), start + f / FPS);
+    const buf = await stage.screenshot({ type: 'png', omitBackground: true });
+    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+    if (f % 150 === 0) console.log(`${out}: ${f}/${frames}`);
+  }
+  ff.stdin.end();
+  await new Promise(r => ff.on('close', r));
+  await browser.close();
+}
+
+async function asset(mode, out) {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  await page.goto('file://' + path.join(__dirname, 'assets.html') + '?mode=' + mode);
+  await page.evaluate(() => window.ready);
+  await (await page.$('#stage')).screenshot({ path: out, omitBackground: true });
+  await browser.close();
+}
+
 const [cmd, ...a] = process.argv.slice(2);
 const run = cmd === 'video' ? video(a[0], a[1], a[2], a[3] && Number(a[3]), a[4] && Number(a[4]))
   : cmd === 'still' ? still(a[0], a[1], a[2], a[3], a[4])
   : cmd === 'overlay' ? overlay(a[0], a[1], a[2])
+  : cmd === 'alpha' ? alpha(a[0], a[1], Number(a[2]), Number(a[3]))
+  : cmd === 'asset' ? asset(a[0], a[1])
   : Promise.reject(new Error('unknown command'));
 run.catch(e => { console.error(e); process.exit(1); });
