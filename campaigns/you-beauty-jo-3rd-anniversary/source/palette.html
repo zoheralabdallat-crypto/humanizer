@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!-- Colour board for the 3rd anniversary campaign. Render: node render-palette.js -->
+<style>
+@font-face{font-family:Alexandria;font-weight:300;src:url(fonts/alexandria-arabic-300-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Alexandria;font-weight:500;src:url(fonts/alexandria-arabic-500-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Alexandria;font-weight:600;src:url(fonts/alexandria-arabic-600-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Alexandria;font-weight:300;src:url(fonts/alexandria-latin-300-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Alexandria;font-weight:500;src:url(fonts/alexandria-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Cormorant;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2);}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;background:#FFF8F0;font-family:Alexandria;color:#3a1a26;padding:64px 60px 70px}
+h1{font-weight:600;font-size:44px;color:#5E2440}
+.sub{font-family:Cormorant;font-weight:600;letter-spacing:.3em;font-size:22px;color:#9E6152;margin-top:10px;direction:ltr;text-align:right}
+h2{font-weight:500;font-size:28px;color:#5E2440;margin:46px 0 20px;display:flex;align-items:center;gap:14px}
+h2::before{content:"";width:12px;height:12px;background:#E83F8F;transform:rotate(45deg)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.sw{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 6px 22px rgba(94,36,64,.08)}
+.chip{height:130px}
+.meta{padding:14px 16px 16px}
+.name{font-weight:500;font-size:19px}
+.hex{unicode-bidi:isolate;font-variant-numeric:lining-nums;font-family:Cormorant;font-weight:600;font-size:22px;letter-spacing:.08em;color:#9E6152;direction:ltr;text-align:right;margin-top:4px}
+.use{font-weight:300;font-size:15px;color:#6b4a55;margin-top:6px;line-height:1.5}
+.pinks{display:flex;gap:26px;align-items:flex-start}
+.pk{flex:1;text-align:center}
+.dot{width:150px;height:150px;border-radius:50%;margin:0 auto 14px;box-shadow:0 10px 26px rgba(0,0,0,.12)}
+.pk .t{font-weight:500;font-size:19px}
+.pk .h{direction:ltr;unicode-bidi:isolate;font-variant-numeric:lining-nums;font-family:Cormorant;font-weight:600;font-size:24px;letter-spacing:.08em;color:#9E6152;margin:4px 0}
+.pk .u{font-weight:300;font-size:15px;color:#6b4a55;line-height:1.5}
+.seal{width:150px;height:150px;border-radius:50%;margin:0 auto 14px;background:url(assets/logo_card_crop_v11.png) center/112% no-repeat;border:4px solid #C98B79;box-shadow:0 10px 26px rgba(0,0,0,.12)}
+.note{margin-top:22px;background:#fff;border-radius:18px;padding:16px 20px;font-weight:300;font-size:17px;line-height:1.7;color:#5a3a46}
+.note b{font-weight:500;color:#5E2440}
+.prev{display:flex;gap:22px}
+.card{flex:1;height:330px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.dark{background:radial-gradient(120% 80% at 50% 45%,#2a1418 0%,#140a0c 60%,#070405 100%)}
+.light{background:linear-gradient(170deg,#FFF3F7 0%,#FBD3E3 38%,#F8BCD5 70%,#F2A9C6 100%)}
+.three{font-family:Cormorant;font-weight:600;font-size:120px;line-height:1;font-variant-numeric:lining-nums;background:linear-gradient(100deg,#9E6152,#F3D2C1 45%,#C98B79 60%,#9E6152);-webkit-background-clip:text;color:transparent}
+.ar1{font-weight:500;font-size:30px;margin-top:12px}
+.en1{font-family:Cormorant;font-weight:600;font-size:17px;letter-spacing:.26em;margin-top:10px;direction:ltr}
+.rule{width:200px;height:1px;background:#C98B79;position:relative;margin:14px auto 0}
+.rule::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;background:#E83F8F;transform:translateX(-50%) rotate(45deg)}
+</style></head><body>
+<h1>لوحة ألوان الحملة</h1>
+<div class="sub">YOU BEAUTY JO · 3 YEARS OF BEAUTY</div>
+
+<h2>الألوان المعتمدة بالتصميم</h2>
+<div class="grid">
+  <div class="sw"><div class="chip" style="background:#F8BCD5"></div><div class="meta"><div class="name">وردي بلاش</div><div class="hex">#F8BCD5</div><div class="use">خلفية الخاتمة والغلاف والستوري</div></div></div>
+  <div class="sw"><div class="chip" style="background:#E83F8F"></div><div class="meta"><div class="name">وردي البراند</div><div class="hex">#E83F8F</div><div class="use">لمسات صغيرة: المعيّن والخطوط والكونفيتي</div></div></div>
+  <div class="sw"><div class="chip" style="background:linear-gradient(120deg,#9E6152,#F3D2C1 50%,#C98B79)"></div><div class="meta"><div class="name">روز غولد</div><div class="hex">#C98B79</div><div class="use">رقم 3 وإطار اللوغو</div></div></div>
+  <div class="sw"><div class="chip" style="background:#9E6152"></div><div class="meta"><div class="name">روز غولد غامق</div><div class="hex">#9E6152</div><div class="use">النص الإنجليزي على الخلفية الفاتحة</div></div></div>
+  <div class="sw"><div class="chip" style="background:#F3D2C1"></div><div class="meta"><div class="name">شامبين</div><div class="hex">#F3D2C1</div><div class="use">الإضاءة واللمعة والجزيئات</div></div></div>
+  <div class="sw"><div class="chip" style="background:#FFF8F0;border-bottom:1px solid #f0e2d6"></div><div class="meta"><div class="name">أيفوري</div><div class="hex">#FFF8F0</div><div class="use">النص على الفيديو والخلفيات الغامقة</div></div></div>
+  <div class="sw"><div class="chip" style="background:#5E2440"></div><div class="meta"><div class="name">بيري</div><div class="hex">#5E2440</div><div class="use">النص العربي على الخلفية الفاتحة</div></div></div>
+  <div class="sw"><div class="chip" style="background:#140A0C"></div><div class="meta"><div class="name">كاكاو غامق</div><div class="hex">#140A0C</div><div class="use">خلفية الافتتاحية (الحلم)</div></div></div>
+</div>
+
+<h2>الوردي: 3 درجات للمقارنة</h2>
+<div class="pinks">
+  <div class="pk"><div class="dot" style="background:#E83F8F"></div><div class="t">من البريف</div><div class="h">#E83F8F</div><div class="u">المستخدم حالياً باللمسات</div></div>
+  <div class="pk"><div class="dot" style="background:#E2577E"></div><div class="t">من ملف البراند</div><div class="h">#E2577E</div><div class="u">أهدى وأقرب للوغو</div></div>
+  <div class="pk"><div class="dot" style="background:#DE597E"></div><div class="t">مقاس من اللوغو</div><div class="h">#DE597E</div><div class="u">من خاتمتكم الرسمية</div></div>
+  <div class="pk"><div class="seal"></div><div class="t">اللوغو الأصلي</div><div class="h">&nbsp;</div><div class="u">بيضل بلونه الأصلي دايماً</div></div>
+</div>
+<div class="note"><b>اللوغو ما بيتغيّر لونه أبداً.</b> الوردي <bdi dir="ltr">#E83F8F</bdi> مستخدم بس بلمسات صغيرة، فما بيتعارض مع لون اللوغو. إذا حبيت كل اللمسات تطابق اللوغو، بنبدّله لـ <bdi dir="ltr">#DE597E</bdi> بدقيقة.</div>
+
+<h2>شكلها على الشاشة</h2>
+<div class="prev">
+  <div class="card dark"><div class="three">3</div><div class="ar1" style="color:#FFF8F0">جودة بتستاهلوها.</div><div class="en1" style="color:#F3D2C1">QUALITY WITHOUT COMPROMISE</div></div>
+  <div class="card light"><div class="three">3</div><div class="ar1" style="color:#5E2440;font-size:25px">لسّا الحكاية بأولها… والقادم أجمل.</div><div class="rule"></div><div class="en1" style="color:#9E6152">THE BEST IS YET TO COME.</div></div>
+</div>
+</body></html>

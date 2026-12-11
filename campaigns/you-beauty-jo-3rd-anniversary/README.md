@@ -16,6 +16,7 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
 | `exports/video/03_logo-reveal-3s_FINAL.mp4` | 3 s logo reveal with the brand's logo seal |
 | `exports/stills/06_reel-cover_FINAL.png` | Reel cover with the logo seal |
+| `exports/stills/07_color-palette.png` | Approved colour board (source: `source/palette.html`) |
 | `exports/video/04_hook-0-3s_PLATE.mp4` | Opening graphics (0 to 3 s) |
 | `exports/video/05_finale-35-44s_PLATE-no-logo.mp4` | Closing graphics (34.8 to 44 s) without the logo |
 | `exports/video/*_ANIMATIC-guide.mp4` | First-pass animatics with coded shot slots (timing reference only) |
