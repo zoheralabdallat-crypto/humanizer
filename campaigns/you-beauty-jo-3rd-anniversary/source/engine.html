@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>YOU BEAUTY JO, 3rd Anniversary motion engine</title>
+<!--
+  Motion engine for the YOU BEAUTY JO 3rd anniversary campaign.
+  Every frame is a pure function of time, so render.js can capture it frame by frame.
+  URL parameters:
+    mode  = reel | story | logo | cover | overlay
+    guide = 1  shows shot placeholders, the VO strip and labels (animatic). 0 = clean plate.
+    safe  = 1  draws Instagram safe zones.
+    id    = text id (overlay mode only).
+  The original logo is never drawn here. The engine only reserves an empty, lit space for it.
+-->
+<style>
+@font-face{font-family:Alexandria;font-weight:300;src:url(fonts/alexandria-arabic-300-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41;}
+@font-face{font-family:Alexandria;font-weight:500;src:url(fonts/alexandria-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41;}
+@font-face{font-family:Alexandria;font-weight:600;src:url(fonts/alexandria-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41;}
+@font-face{font-family:Alexandria;font-weight:300;src:url(fonts/alexandria-latin-300-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Alexandria;font-weight:500;src:url(fonts/alexandria-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Cormorant;font-weight:400;src:url(fonts/cormorant-garamond-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:Cormorant;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2');}
+@font-face{font-family:Cormorant;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2');}
+
+:root{
+  --blush:#F8BCD5; --pink:#E83F8F; --rosegold:#C98B79; --champagne:#F3D2C1;
+  --ivory:#FFF8F0; --white:#FFFFFF; --berry:#5E2440; --rg-dark:#9E6152;
+}
+html,body{margin:0;padding:0;background:transparent;}
+#stage{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1;position:relative;width:1080px;height:1920px;overflow:hidden;background:#0d0709;}
+body.transparent #stage{background:transparent;}
+.layer{position:absolute;inset:0;}
+#bgDark{background:radial-gradient(120% 80% at 50% 45%,#2a1418 0%,#140a0c 55%,#070405 100%);}
+#bgPlum{background:radial-gradient(110% 75% at 50% 40%,#4a2230 0%,#22101a 60%,#0e0609 100%);}
+#bgBlush{background:linear-gradient(170deg,#FFF3F7 0%,#FBD3E3 38%,#F8BCD5 70%,#F2A9C6 100%);}
+.silk{position:absolute;border-radius:50%;filter:blur(70px);}
+#bloom{background:radial-gradient(55% 35% at 50% 44%,rgba(255,225,205,.55) 0%,rgba(255,200,180,.18) 45%,rgba(0,0,0,0) 75%);mix-blend-mode:screen;}
+#shot{overflow:hidden;}
+#shotInner{position:absolute;inset:-4%;}
+#shotInner::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 22px,rgba(255,255,255,0) 22px 44px);}
+#shotLabel{position:absolute;left:90px;right:90px;top:600px;text-align:center;color:rgba(255,248,240,.9);}
+#shotLabel .code{font-family:Cormorant;font-weight:500;font-size:150px;letter-spacing:.08em;opacity:.45;line-height:1;}
+#shotLabel .desc{font-family:Alexandria;font-weight:500;font-size:38px;line-height:1.55;direction:rtl;margin-top:18px;}
+#shotLabel .hint{display:inline-block;margin-top:26px;font-family:Alexandria;font-weight:300;font-size:28px;direction:rtl;
+  padding:10px 26px;border:2px dashed rgba(243,210,193,.7);border-radius:40px;}
+#scrimTop{background:linear-gradient(180deg,rgba(10,5,7,.72) 0%,rgba(10,5,7,.35) 30%,rgba(10,5,7,0) 48%);}
+#scrimBottom{background:linear-gradient(0deg,rgba(10,5,7,.78) 0%,rgba(10,5,7,.45) 32%,rgba(10,5,7,0) 55%);}
+#scrimMid{background:radial-gradient(90% 26% at 50% 46%,rgba(10,5,7,.62) 0%,rgba(10,5,7,.25) 60%,rgba(10,5,7,0) 100%);}
+#vignette{background:radial-gradient(120% 90% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);}
+#fx{position:absolute;inset:0;}
+#three{position:absolute;left:0;right:0;top:0;text-align:center;font-family:Cormorant;font-weight:600;
+  font-size:1000px;line-height:1000px;height:1000px;
+  background:linear-gradient(105deg,#8a5444 0%,#d29a86 14%,#f6d2c0 26%,#fffaf5 34%,#f3c5b1 42%,#c58472 54%,#e8b7a3 66%,#fff1e8 76%,#d39a86 88%,#9a5f4f 100%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(255,200,175,.35)) drop-shadow(0 18px 40px rgba(0,0,0,.35));
+  transform-origin:50% 50%;}
+#three.deep{background-image:linear-gradient(105deg,#6e3a2e 0%,#a8624f 16%,#d99a82 28%,#f6cdb9 36%,#c7826d 46%,#8f5040 60%,#c48571 72%,#ecbaa4 80%,#a5624f 92%,#6e3a2e 100%);}
+#logoHalo{position:absolute;left:190px;width:700px;height:420px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,240,246,.55) 45%,rgba(255,255,255,0));filter:blur(8px);}
+#logoSlot{position:absolute;left:250px;width:580px;height:210px;border:3px dashed rgba(158,97,82,.85);border-radius:28px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--rg-dark);}
+#logoSlot .a{font-family:Cormorant;font-weight:600;font-size:44px;letter-spacing:.2em;}
+#logoSlot .b{font-family:Alexandria;font-weight:300;font-size:24px;direction:rtl;margin-top:6px;}
+.card{position:absolute;width:780px;height:176px;left:150px;border-radius:34px;
+  background:rgba(255,248,240,.9);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;}
+.card .av{position:absolute;right:30px;top:38px;width:100px;height:100px;border-radius:50%;background:#e9d3c8;filter:blur(6px);}
+.card .ln{position:absolute;right:160px;height:22px;border-radius:11px;background:#d8bfb3;filter:blur(3px);}
+.card .tag{position:absolute;left:30px;bottom:20px;font-family:Alexandria;font-weight:300;font-size:22px;color:#9E6152;direction:rtl;}
+.card .heart{position:absolute;left:34px;top:30px;font-size:44px;color:var(--pink);}
+.txt{position:absolute;left:80px;right:80px;text-align:center;white-space:nowrap;}
+.ar{font-family:Alexandria;font-weight:500;direction:rtl;}
+.en{font-family:Cormorant;font-weight:600;text-transform:uppercase;}
+.onDark{color:var(--ivory);text-shadow:0 4px 26px rgba(0,0,0,.55);}
+.onLight.ar{color:var(--berry);}
+.onLight.en{color:var(--rg-dark);}
+.rule{position:absolute;left:50%;height:2px;background:linear-gradient(90deg,rgba(201,139,121,0),#e2a58f,rgba(201,139,121,0));transform:translateX(-50%);}
+.rule::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;background:var(--pink);transform:translateX(-50%) rotate(45deg);}
+#flash{background:radial-gradient(80% 60% at 50% 45%,rgba(255,236,224,1),rgba(255,214,200,.6) 55%,rgba(255,200,190,0));mix-blend-mode:screen;}
+#black{background:#000;}
+#guide{position:absolute;left:0;right:0;bottom:0;height:300px;background:rgba(8,4,6,.82);color:#fff;
+  border-top:3px solid var(--pink);font-family:Alexandria;display:none;}
+#guide .tc{position:absolute;left:40px;top:22px;font-family:Cormorant;font-weight:600;font-size:40px;letter-spacing:.08em;color:var(--champagne);}
+#guide .sc{position:absolute;right:40px;top:28px;font-family:Cormorant;font-weight:600;font-size:32px;letter-spacing:.16em;color:#fff;}
+#guide .vo{position:absolute;left:40px;right:40px;top:96px;direction:rtl;text-align:right;font-weight:500;font-size:34px;line-height:1.6;color:#fff;white-space:normal;}
+#guide .vo b{color:var(--blush);font-weight:600;}
+#safe{display:none;}
+#safe div{position:absolute;left:0;right:0;background:rgba(232,63,143,.22);border:2px dashed rgba(232,63,143,.9);
+  font:500 26px Alexandria;color:#fff;display:flex;align-items:center;justify-content:center;direction:rtl;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgDark" class="layer"></div>
+  <div id="bgPlum" class="layer"></div>
+  <div id="bgBlush" class="layer">
+    <div class="silk" id="s1"></div><div class="silk" id="s2"></div><div class="silk" id="s3"></div><div class="silk" id="s4"></div>
+  </div>
+  <div id="shot" class="layer"><div id="shotInner"></div>
+    <div id="shotLabel"><div class="code"></div><div class="desc"></div><div class="hint">ضع اللقطة الحقيقية هنا</div></div>
+  </div>
+  <div id="scrimTop" class="layer"></div>
+  <div id="scrimBottom" class="layer"></div>
+  <div id="scrimMid" class="layer"></div>
+  <div id="bloom" class="layer"></div>
+  <div id="cards"></div>
+  <div id="logoHalo"></div>
+  <div id="logoSlot"><div class="a">ORIGINAL LOGO</div><div class="b">ضع لوغو YOU BEAUTY JO الأصلي هنا (PNG شفاف)</div></div>
+  <div id="three">3</div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="texts"></div>
+  <div id="vignette" class="layer"></div>
+  <div id="flash" class="layer"></div>
+  <div id="black" class="layer"></div>
+  <div id="safe" class="layer"></div>
+  <div id="guide"><div class="tc"></div><div class="sc"></div><div class="vo"></div></div>
+</div>
+<script>
+// ---------- helpers ----------
+const P = new URLSearchParams(location.search);
+const MODE = P.get('mode') || 'reel';
+const GUIDE = P.get('guide') === '1';
+const SAFE = P.get('safe') === '1';
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
+const lerp = (a,b,p) => a + (b-a)*p;
+const easeOut = p => 1 - Math.pow(1-clamp(p), 3);
+const easeInOut = p => { p = clamp(p); return p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2, 3)/2; };
+const rnd = i => { const x = Math.sin(i*127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// 0..1 window with eased in/out ramps
+function win(t, a, b, inD=.5, outD=.45){
+  if (t < a || t > b) return 0;
+  return Math.min(easeOut((t-a)/inD), outD > 0 ? easeOut((b-t)/outD) : 1);
+}
+const pulse = (t, c, w) => clamp(1 - Math.abs(t-c)/w);
+
+// ---------- timelines ----------
+// Shot placeholders: a, b (seconds), code, desc (Arabic), tone.
+const TONES = {
+  sepia:'linear-gradient(160deg,#6a5240 0%,#3b2b20 60%,#24180f 100%)',
+  luxe:'linear-gradient(160deg,#33202a 0%,#160c10 70%,#0b0608 100%)',
+  warm:'linear-gradient(160deg,#6b4a44 0%,#3d2827 60%,#21161a 100%)',
+  mont:'linear-gradient(160deg,#4a2533 0%,#22111a 70%,#120a0e 100%)',
+};
+const CFG = {
+reel:{
+  dur:44,
+  scenes:[[0,'SCENE 01 · THE HOOK'],[3,'SCENE 02 · THE BEGINNING'],[9,'SCENE 03 · THE QUALITY'],[17,'SCENE 04 · THE TRUST'],[26,'SCENE 05 · THE CELEBRATION'],[35,'SCENE 06 · THE GRAND FINALE']],
+  shots:[
+    [3.0,5.0,'A-01','أول منتجات وأول علب للبراند (أرشيف حقيقي)','sepia'],
+    [5.0,7.0,'A-02','إيدين بتجهّز أول الطلبات وتغلّفها','sepia'],
+    [7.0,9.0,'A-03','أول كراتين جاهزة للتوصيل / أول بوست قديم','sepia'],
+    [9.0,10.6,'B-01','ماكرو: سشوار احترافي، فوهة الهوا ولمعة الجسم','luxe'],
+    [10.6,12.2,'B-02','ماكرو: فرشاة الستايلنغ، حركة بطيئة','luxe'],
+    [12.2,13.8,'B-03','ENZO Professional، اللوغو المطبوع على الجهاز كما هو','luxe'],
+    [13.8,15.4,'B-04','مكواة الشعر، انعكاس ضوء على الألواح','luxe'],
+    [15.4,17.0,'B-05','جهاز الكيرلي + العلبة الفاخرة','luxe'],
+    [17.0,26.0,'C-01','تجهيز طلب بإيد حقيقية + شريطة (خلفية مموّهة للرسائل)','warm'],
+    [26.0,27.2,'D-01','طلبات كثيرة جاهزة للتوصيل، Speed ramp','mont'],
+    [27.2,28.2,'D-02','لقطة Hero لجهاز، حركة كاميرا دائرية','mont'],
+    [28.2,29.2,'D-03','تغليف بشريطة وردية، ماكرو','mont'],
+    [29.2,30.4,'D-04','لحظة زبونة حقيقية (بإذن موثّق فقط)','mont'],
+    [30.4,31.6,'D-05','الفريق / كواليس العمل','mont'],
+    [31.6,35.0,'D-06','كل المنتجات جنب بعض، Slow motion','mont'],
+  ],
+  texts:[
+    {id:'s01_en',a:1.2,b:2.95,y:1300,cls:'en onDark',size:56,ls:.3,txt:'3 Years of Beauty',outD:.25},
+    {id:'s01_ar',a:1.6,b:2.95,y:1396,cls:'ar onDark',size:50,txt:'ثلاث سنين مرقوا… وكأنهم مبارح',outD:.25},
+    {id:'s02_ar',a:3.6,b:8.7,y:430,cls:'ar onDark',size:66,txt:'كل حكاية نجاح بتبلّش بحلم.'},
+    {id:'s03_ar',a:9.5,b:16.7,y:1250,cls:'ar onDark',size:78,txt:'جودة بتستاهلوها.'},
+    {id:'s03_en',a:10.1,b:16.7,y:1350,cls:'en onDark',size:34,ls:.26,txt:'Quality Without Compromise'},
+    {id:'s04_ar',a:17.6,b:25.7,y:420,cls:'ar onDark',size:66,txt:'ثقتكم فينا… أكبر إنجازاتنا.'},
+    {id:'s04_en',a:18.2,b:25.7,y:520,cls:'en onDark',size:40,ls:.38,txt:'Built on Trust'},
+    {id:'s05_en',a:29.4,b:34.8,y:830,cls:'en onDark',size:66,ls:.12,txt:'3 Years Together'},
+    {id:'s05_ar',a:30.4,b:34.8,y:960,cls:'ar onDark',size:54,txt:'ثلاث سنين من النجاح… بفضلكم.'},
+    {id:'s06_ar',a:38.8,b:44.5,y:1205,cls:'ar onLight',size:52,txt:'لسّا الحكاية بأولها… والقادم أجمل.',outD:0},
+    {id:'s06_en',a:40.0,b:44.5,y:1310,cls:'en onLight',size:42,ls:.26,txt:'The Best Is Yet to Come.',outD:0},
+  ],
+  rules:[{a:10.4,b:16.7,y:1300,w:300},{a:40.3,b:44.5,y:1258,w:300,light:true}],
+  vo:[
+    [0.4,3.0,'ثلاث سنين مرقوا… وكأنهم مبارح!'],
+    [3.3,5.2,'بلّشنا بحلم صغير،'],
+    [5.4,9.5,'وكان هدفنا من أول يوم إنّا نقدّملكم منتجات للعناية بشعركم بكل سهولة،'],
+    [9.7,12.1,'بجودة عالية، وتجربة بتفرق معكم.'],
+    [12.4,16.9,'وخلال ثلاث سنين، ما كان نجاحنا بس بالمنتجات اللي قدّمناها…'],
+    [17.1,20.1,'نجاحنا الحقيقي كان إنّا كسبنا ثقتكم فينا.'],
+    [20.4,25.8,'كل طلب، كل رسالة حلوة، وكل مرة رجعتوا اخترتونا فيها، كانت دافع إلنا إنّا نطوّر حالنا ونقدّملكم الأفضل.'],
+    [26.2,31.0,'واليوم، بكل فخر وبفضل ربنا ودعمكم، بنحتفل بثلاث سنين من YOU BEAUTY.'],
+    [31.3,34.8,'شكرًا لكل حدا كان جزء من رحلتنا، ولكل بنت وثقت فينا.'],
+    [35.2,39.0,'ثلاث سنين من الجمال والثقة… ولسّا الحكاية بأولها.'],
+    [39.5,42.2,'YOU BEAUTY… والقادم أجمل.'],
+  ],
+  cards:[{a:20.4,y:760,x:120,r:-2.2},{a:22.2,y:980,x:180,r:1.6},{a:24.0,y:1200,x:110,r:-1.2}], cardsOut:25.7,
+  flashes:[3.0,9.0,17.0,26.0,35.0],
+  bg:t => ({dark: t<26 ? 1 : 1-clamp((t-34.6)/0.8), plum: win(t,26,35.4,.8,.6), blush: clamp((t-34.8)/0.8)}),
+  black:t => 1-easeOut(t/0.9),
+  bloom:t => 0.9*win(t,0.5,3.0,.8,.6) + 0.6*win(t,34.8,44.5,1,0),
+  scrims:t => ({top: Math.max(win(t,3,9,.3,.2), win(t,17,26,.3,.2)), bottom: win(t,9,17,.3,.2), mid: win(t,28.8,35,.6,.3)}),
+  grain:t => t>=3 && t<9 ? .16 : .05,
+  sepia:t => t>=3 && t<9,
+  particles:t => Math.max(win(t,0.2,3.1,.8,.3), .6*win(t,26,35,1,.5), win(t,35,44.5,1,0)),
+  confetti:[29.0,33.6], confettiFade:[34.6,35.6],
+  sparkles:t => Math.max(win(t,29,35,.6,.4), .8*win(t,36.5,44.5,1,0)),
+  three:t => {
+    if (t < 3.3) { // hook: emerges from dark, then flies through the lens into scene 2
+      const appear = easeOut((t-0.25)/1.3), fly = easeInOut((t-2.75)/0.5);
+      return {o: appear*(1-fly), s: lerp(.86,1,appear) + fly*.9, y: 300, sweep: (t-0.6)/1.6, blur: (1-appear)*16 + fly*10};
+    }
+    if (t >= 35) { // finale: rises, glows, then settles above the logo
+      const appear = easeOut((t-35.1)/1.4), settle = easeInOut((t-37.2)/1.1);
+      return {o: appear, s: lerp(lerp(.8,1,appear), .5, settle), y: lerp(330, 40, settle), sweep: (t-35.6)/1.6, blur:(1-appear)*14};
+    }
+    return {o:0};
+  },
+  logo:t => ({o: easeOut((t-37.7)/1.0), y: 860}),
+},
+story:{
+  dur:15,
+  scenes:[[0,'TEASER · HOOK'],[2.6,'TEASER · BEGINNING'],[5,'TEASER · QUALITY'],[8.2,'TEASER · TRUST'],[10.8,'TEASER · END CARD']],
+  shots:[
+    [2.6,5.0,'A-01','أول منتجات وأول طلبات (أرشيف حقيقي)','sepia'],
+    [5.0,5.8,'B-01','ماكرو سشوار','luxe'],[5.8,6.6,'B-03','ENZO Professional','luxe'],
+    [6.6,7.4,'B-04','مكواة','luxe'],[7.4,8.2,'B-05','كيرلي + علبة','luxe'],
+    [8.2,10.8,'C-01','تجهيز طلب (خلفية مموّهة)','warm'],
+  ],
+  texts:[
+    {id:'st01_en',a:1.0,b:2.5,y:1300,cls:'en onDark',size:56,ls:.3,txt:'3 Years of Beauty',outD:.2},
+    {id:'st01_ar',a:1.3,b:2.5,y:1396,cls:'ar onDark',size:50,txt:'ثلاث سنين مرقوا… وكأنهم مبارح',outD:.2},
+    {id:'st02_ar',a:2.9,b:4.9,y:440,cls:'ar onDark',size:66,txt:'كل حكاية نجاح بتبلّش بحلم.'},
+    {id:'st03_ar',a:5.2,b:8.1,y:1250,cls:'ar onDark',size:78,txt:'جودة بتستاهلوها.'},
+    {id:'st04_ar',a:8.4,b:10.7,y:430,cls:'ar onDark',size:66,txt:'ثقتكم فينا… أكبر إنجازاتنا.'},
+    {id:'st05_ar',a:12.4,b:15.5,y:1205,cls:'ar onLight',size:58,txt:'ترقّبوا… احتفالنا بثلاث سنين',outD:0},
+    {id:'st05_en',a:13.1,b:15.5,y:1310,cls:'en onLight',size:32,ls:.2,txt:'Something Beautiful Is Coming',outD:0},
+  ],
+  rules:[{a:13.3,b:15.5,y:1258,w:300,light:true}],
+  vo:[[0.3,2.5,'(بدون فويس: موسيقى + مؤثرات فقط)'],[2.6,10.7,'(النص على الشاشة يحمل القصة؛ صوت ASMR خفيف للتغليف)'],[10.8,15,'(Swell موسيقي + صوت لمعة خفيف عند ظهور اللوغو)']],
+  cards:[{a:8.6,y:820,x:120,r:-2},{a:9.3,y:1040,x:170,r:1.5}], cardsOut:10.7,
+  flashes:[2.6,5.0,8.2,10.8],
+  bg:t => ({dark: t<10.8 ? 1 : 1-clamp((t-10.8)/0.6), plum:0, blush: clamp((t-10.6)/0.7)}),
+  black:t => 1-easeOut(t/0.6),
+  bloom:t => 0.9*win(t,0.3,2.6,.6,.4) + 0.6*win(t,10.6,15.5,.8,0),
+  scrims:t => ({top: Math.max(win(t,2.6,5,.2,.2), win(t,8.2,10.8,.2,.2)), bottom: win(t,5,8.2,.2,.2), mid:0}),
+  grain:t => t>=2.6 && t<5 ? .16 : .05,
+  sepia:t => t>=2.6 && t<5,
+  particles:t => Math.max(win(t,0.1,2.7,.6,.3), win(t,10.8,15.5,.8,0)),
+  confetti:[11.2,13.6], confettiFade:[15,16],
+  sparkles:t => win(t,11.2,15.5,.8,0),
+  three:t => {
+    if (t < 2.9) { const ap = easeOut((t-0.15)/1.1), fly = easeInOut((t-2.3)/0.45);
+      return {o: ap*(1-fly), s: lerp(.86,1,ap)+fly*.9, y:300, sweep:(t-0.4)/1.4, blur:(1-ap)*16+fly*10}; }
+    if (t >= 10.8) { const ap = easeOut((t-10.9)/1.0), st = easeInOut((t-11.6)/0.9);
+      return {o:ap, s: lerp(lerp(.8,1,ap),.5,st), y: lerp(330,40,st), sweep:(t-11)/1.4, blur:(1-ap)*14}; }
+    return {o:0};
+  },
+  logo:t => ({o: easeOut((t-12.0)/0.9), y: 860}),
+},
+logo:{
+  dur:3,
+  scenes:[[0,'ANIMATED LOGO REVEAL · 3s']], shots:[],
+  texts:[{id:'lg_en',a:2.05,b:3.5,y:1205,cls:'en onLight',size:40,ls:.36,txt:'3 Years of Beauty',outD:0,inD:.6}],
+  rules:[{a:2.2,b:3.5,y:1258,w:240,light:true}],
+  vo:[[0,3,'(بدون فويس: Whoosh ناعم ← لمعة ← Chime خفيف)']], cards:[], flashes:[],
+  bg:t => ({dark: 1-clamp((t-0.55)/0.5), plum:0, blush: clamp((t-0.5)/0.5)}),
+  black:t => 1-easeOut(t/0.35),
+  bloom:t => 0.8*win(t,0.1,3.5,.5,0),
+  scrims:() => ({top:0,bottom:0,mid:0}),
+  grain:() => .04, sepia:() => false,
+  particles:t => win(t,0,3.5,.4,0),
+  confetti:null, sparkles:t => win(t,1.2,3.5,.4,0),
+  three:t => { const ap = easeOut((t-0.1)/0.8), st = easeInOut((t-1.05)/0.75);
+    return {o:ap, s: lerp(lerp(.82,1,ap),.5,st), y: lerp(330,40,st), sweep:(t-0.2)/1.1, blur:(1-ap)*14}; },
+  logo:t => ({o: easeOut((t-1.55)/0.6), y: 860}),
+},
+cover:{
+  dur:1, scenes:[[0,'REEL COVER']], shots:[],
+  texts:[
+    {id:'cv_en',a:-1,b:9,y:1330,cls:'en onLight',size:58,ls:.22,txt:'3 Years of Beauty'},
+    {id:'cv_en2',a:-1,b:9,y:1408,cls:'en onLight',size:38,ls:.42,txt:'3 Years of Trust'},
+    {id:'cv_ar',a:-1,b:9,y:1512,cls:'ar onLight',size:39,txt:'ثلاث سنين من الجمال… وثقتكم أجمل إنجازاتنا'},
+  ],
+  rules:[{a:-1,b:9,y:1458,w:260,light:true}],
+  vo:[], cards:[], flashes:[],
+  bg:() => ({dark:0,plum:0,blush:1}), black:() => 0, bloom:() => .6,
+  scrims:() => ({top:0,bottom:0,mid:0}), grain:() => .03, sepia:() => false,
+  particles:() => .9, confetti:null, sparkles:() => .9,
+  three:() => ({o:1, s:.86, y:400, sweep:.42, blur:0}),
+  logo:() => ({o:1, y:290}),
+},
+};
+// overlay mode re-uses the reel layout and shows a single text at full opacity on a transparent page
+const isOverlay = MODE === 'overlay';
+const C = isOverlay ? CFG[P.get('src') || 'reel'] : CFG[MODE];
+if (isOverlay) document.body.classList.add('transparent');
+
+// ---------- build DOM ----------
+const textEls = C.texts.map(o => {
+  const el = document.createElement('div');
+  el.className = 'txt ' + o.cls; el.textContent = o.txt;
+  el.style.fontSize = o.size + 'px'; el.style.top = (o.y - o.size*0.75) + 'px';
+  el.style.lineHeight = (o.size*1.5) + 'px';
+  if (o.ls) el.style.letterSpacing = o.ls + 'em';
+  $('texts').appendChild(el); return el;
+});
+const ruleEls = (C.rules||[]).map(r => { const el = document.createElement('div'); el.className='rule';
+  el.style.top = r.y+'px'; $('texts').appendChild(el); return el; });
+const cardEls = C.cards.map((c,i) => {
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = '<div class="av"></div><div class="ln" style="top:52px;width:'+(380+60*rnd(i))+'px"></div>'
+    + '<div class="ln" style="top:96px;width:'+(260+90*rnd(i+9))+'px"></div><div class="heart">♥</div>'
+    + (GUIDE ? '<div class="tag">لقطة شاشة لرسالة حقيقية #'+(i+1)+' · بعد إخفاء الاسم والرقم والصورة</div>' : '');
+  el.style.left = c.x + 'px'; $('cards').appendChild(el); return el;
+});
+if (!GUIDE) { $('shotLabel').style.display='none'; $('logoSlot').style.visibility='hidden'; }
+if (GUIDE && MODE !== 'cover') $('guide').style.display = 'block';
+if (SAFE) {
+  const s = $('safe'); s.style.display='block';
+  const zones = MODE==='story' ? [[0,250,'منطقة واجهة الستوري: لا نص'],[1580,340,'منطقة الرد والأزرار: لا نص']]
+    : MODE==='cover' ? [[0,240,'يُقص في شبكة البروفايل (3:4)'],[1680,240,'يُقص في شبكة البروفايل (3:4)']]
+    : [[0,220,'منطقة الأيقونات العلوية'],[1500,420,'الكابشن + اسم الحساب + الصوت: لا نص مهم']];
+  s.innerHTML = zones.map(z => '<div style="top:'+z[0]+'px;height:'+z[1]+'px">'+z[2]+'</div>').join('')
+    + (MODE==='reel' ? '<div style="top:220px;height:1280px;left:auto;right:0;width:130px;writing-mode:vertical-rl">أزرار اللايك والتعليق</div>' : '');
+}
+// silk blobs
+const silk = [
+  {el:$('s1'), w:900,h:700, c:'rgba(255,255,255,.85)', x:-120,y:120, ax:60, ay:40, sp:.21},
+  {el:$('s2'), w:800,h:900, c:'rgba(232,63,143,.28)', x:520,y:900, ax:70, ay:60, sp:.17},
+  {el:$('s3'), w:1000,h:520, c:'rgba(255,236,226,.9)', x:80,y:1250, ax:90, ay:30, sp:.13},
+  {el:$('s4'), w:700,h:700, c:'rgba(243,210,193,.7)', x:560,y:-60, ax:50, ay:70, sp:.19},
+];
+silk.forEach(s => { s.el.style.width=s.w+'px'; s.el.style.height=s.h+'px'; s.el.style.background=s.c; });
+
+// ---------- canvas fx ----------
+const cv = $('fx'), ctx = cv.getContext('2d');
+const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+{ const g = glow.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,246,236,1)'); gr.addColorStop(.25,'rgba(255,214,192,.75)'); gr.addColorStop(1,'rgba(255,190,170,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64); }
+const noise = [];
+for (let k=0;k<6;k++){ const n=document.createElement('canvas'); n.width=540; n.height=960; const g=n.getContext('2d');
+  const im=g.createImageData(540,960); for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255;}
+  g.putImageData(im,0,0); noise.push(n); }
+const CONF_COLS = ['#E8B4A0','#F3D2C1','#C98B79','#F8BCD5','#FFF1E6','#B87363','#E83F8F'];
+function star(x,y,r,a){ ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.fillStyle='#fff6ee';
+  ctx.beginPath(); for(let i=0;i<8;i++){const rr=i%2?r*.18:r; const an=i*Math.PI/4; ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);} ctx.fill();
+  ctx.globalAlpha=a*.6; ctx.drawImage(glow,-r*1.4,-r*1.4,r*2.8,r*2.8); ctx.restore(); }
+function drawFx(t){
+  ctx.clearRect(0,0,1080,1920);
+  const pa = C.particles(t);
+  if (pa > 0) { ctx.globalCompositeOperation='screen';
+    for (let i=0;i<150;i++){ const sp=.012+.03*rnd(i+3), y=((rnd(i+1) - t*sp) % 1 + 1) % 1, x=rnd(i)+.02*Math.sin(t*.7+i);
+      const sz=4+16*Math.pow(rnd(i+7),2), tw=.45+.55*Math.sin(t*(1.5+2*rnd(i+5))+i);
+      ctx.globalAlpha=pa*clamp(tw)*(.35+.65*rnd(i+11)); ctx.drawImage(glow,x*1080-sz,y*1920-sz,sz*2,sz*2); }
+    ctx.globalCompositeOperation='source-over'; }
+  if (C.confetti && t > C.confetti[0]) {
+    const [c0,c1] = C.confetti, fade = C.confettiFade ? 1-clamp((t-C.confettiFade[0])/(C.confettiFade[1]-C.confettiFade[0])) : 1;
+    for (let i=0;i<170;i++){ const born=c0+(c1-c0)*rnd(i+21); if (t<born) continue; const age=t-born;
+      const y=-60+age*(240+260*rnd(i+23)), x=rnd(i+25)*1080+40*Math.sin(age*(1.5+rnd(i+27)*2)+i);
+      if (y>1980) continue; ctx.save(); ctx.translate(x,y); ctx.rotate(age*(2+4*rnd(i+29))+i);
+      ctx.scale(1, Math.cos(age*(3+4*rnd(i+31))+i)); ctx.globalAlpha=.9*fade;
+      ctx.fillStyle=CONF_COLS[Math.floor(rnd(i+33)*CONF_COLS.length)];
+      const w=10+10*rnd(i+35), h=w*(.35+.3*rnd(i+37)); ctx.fillRect(-w/2,-h/2,w,h); ctx.restore(); } }
+  const sa = C.sparkles ? C.sparkles(t) : 0;
+  if (sa > 0) for (let i=0;i<26;i++){ const per=1.6+1.4*rnd(i+41), ph=((t+per*rnd(i+43))%per)/per;
+    star(90+900*rnd(i+45), 240+1300*rnd(i+47), 10+22*rnd(i+49), sa*Math.sin(ph*Math.PI)); }
+  const gr = C.grain(t);
+  if (gr > 0) { ctx.globalAlpha=gr; ctx.globalCompositeOperation='overlay';
+    ctx.drawImage(noise[Math.floor(t*24)%6],0,0,1080,1920); ctx.globalCompositeOperation='source-over'; }
+  ctx.globalAlpha=1;
+}
+
+// ---------- frame ----------
+function renderAt(t){
+  if (isOverlay) {
+    const id = P.get('id');
+    ['bgDark','bgPlum','bgBlush','shot','scrimTop','scrimBottom','scrimMid','bloom','vignette','flash','black','three','logoHalo','logoSlot','fx','cards']
+      .forEach(k => $(k).style.display='none');
+    C.texts.forEach((o,i) => { textEls[i].style.opacity = o.id===id ? 1 : 0; });
+    ruleEls.forEach(r => r.style.opacity = 0);
+    return;
+  }
+  const bg = C.bg(t);
+  $('bgDark').style.opacity = bg.dark; $('bgPlum').style.opacity = bg.plum; $('bgBlush').style.opacity = bg.blush;
+  silk.forEach((s,i) => { s.el.style.transform = 'translate('+(s.x+s.ax*Math.sin(t*s.sp*2*Math.PI/3+i))+'px,'+(s.y+s.ay*Math.cos(t*s.sp*2*Math.PI/3+i*2))+'px)'; });
+  $('black').style.opacity = clamp(C.black(t));
+  $('bloom').style.opacity = clamp(C.bloom(t));
+  // shot placeholder
+  const sh = C.shots.find(s => t >= s[0] && t < s[1]);
+  if (sh) { const p = (t-sh[0])/(sh[1]-sh[0]);
+    $('shot').style.display='block'; $('shotInner').style.background = TONES[sh[4]];
+    $('shotInner').style.transform = 'scale('+(1+.06*p)+') translateY('+(-14*p)+'px)';
+    $('shotInner').style.filter = C.sepia(t) ? 'sepia(.6) saturate(.8)' : 'none';
+    $('shotLabel').querySelector('.code').textContent = sh[2];
+    $('shotLabel').querySelector('.desc').textContent = sh[3];
+  } else $('shot').style.display='none';
+  const sc = C.scrims(t); $('scrimTop').style.opacity=sc.top; $('scrimBottom').style.opacity=sc.bottom; $('scrimMid').style.opacity=sc.mid;
+  $('vignette').style.opacity = bg.blush > .5 ? .25 : 1;
+  // texts
+  C.texts.forEach((o,i) => { const el = textEls[i], inD = o.inD || .55;
+    const v = win(t, o.a, o.b, inD, o.outD ?? .45), pin = easeOut((t-o.a)/(inD*1.6));
+    el.style.opacity = v; el.style.transform = 'translateY('+((1-pin)*26)+'px)';
+    el.style.filter = 'blur('+((1-pin)*9).toFixed(2)+'px)';
+    if (o.ls) el.style.letterSpacing = (o.ls + (1-pin)*.18).toFixed(3) + 'em'; });
+  (C.rules||[]).forEach((r,i) => { const v = win(t,r.a,r.b,.8,.4); ruleEls[i].style.opacity = v;
+    ruleEls[i].style.width = (r.w*easeOut((t-r.a)/1.1))+'px'; });
+  // review cards
+  C.cards.forEach((c,i) => { const el = cardEls[i], p = easeOut((t-c.a)/.7), out = clamp((C.cardsOut-t)/.4);
+    el.style.opacity = clamp(p)*out; el.style.top = (c.y + (1-p)*60 + 6*Math.sin(t*1.3+i)) + 'px';
+    el.style.transform = 'rotate('+c.r+'deg) scale('+(.94+.06*p)+')'; });
+  // the rose-gold 3
+  const th = C.three(t);
+  if (th.o > 0) { const e = $('three'); e.style.display='block'; e.style.opacity = th.o;
+    e.classList.toggle('deep', bg.blush > .5); e.style.top = th.y+'px'; e.style.transform = 'scale('+th.s+')';
+    e.style.backgroundPosition = (95 - 70*easeInOut(th.sweep ?? .5)) + '% 0';
+    e.style.filter = 'blur('+(th.blur||0).toFixed(2)+'px) drop-shadow(0 0 '+(30+20*Math.sin(t*2))+'px rgba(255,200,175,.45)) drop-shadow(0 18px 40px rgba(0,0,0,.3))';
+  } else $('three').style.display='none';
+  // logo space
+  const lg = C.logo(t), lo = clamp(lg.o||0);
+  $('logoHalo').style.opacity = lo*.9; $('logoHalo').style.top = (lg.y - 105)+'px';
+  $('logoSlot').style.opacity = lo; $('logoSlot').style.top = lg.y+'px';
+  $('logoSlot').style.transform = 'scale('+(.94+.06*lo)+')';
+  // transition light
+  $('flash').style.opacity = clamp(Math.max(0,...C.flashes.map(f => pulse(t,f,.28)))*.6);
+  drawFx(t);
+  // guide strip
+  if (GUIDE && MODE!=='cover') {
+    const s = [...C.scenes].reverse().find(x => t >= x[0]);
+    $('guide').querySelector('.sc').textContent = s ? s[1] : '';
+    const mm = Math.floor(t/60), ss = (t%60).toFixed(1).padStart(4,'0');
+    $('guide').querySelector('.tc').textContent = '0'+mm+':'+ss+' / 00:'+String(C.dur).padStart(2,'0')+'.0';
+    const v = C.vo.find(x => t >= x[0] && t <= x[1]);
+    $('guide').querySelector('.vo').innerHTML = v ? '<b>VO ▸</b> ' + v[2] : '<b>VO ▸</b> ·';
+  }
+}
+window.CFG_DUR = C.dur;
+window.TEXTS = C.texts;
+window.renderAt = renderAt;
+window.ready = document.fonts.ready.then(() => { renderAt(0); return true; });
+</script>
+</body>
+</html>

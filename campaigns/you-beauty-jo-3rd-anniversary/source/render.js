@@ -1,0 +1,61 @@
+// Renders engine.html frame by frame and pipes the frames into ffmpeg.
+// Usage:
+//   node render.js video <mode> <guide 0|1> <out.mp4> [start] [end]
+//   node render.js still <mode> <guide 0|1> <out.png> <time> [safe 0|1]
+//   node render.js overlay <textId> <out.png> [reel|story]
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const path = require('path');
+
+const FPS = 30;
+const ENGINE = 'file://' + path.join(__dirname, 'engine.html');
+
+async function open(query) {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  await page.goto(ENGINE + '?' + query);
+  await page.evaluate(() => window.ready);
+  return { browser, page };
+}
+
+async function video(mode, guide, out, start, end) {
+  const { browser, page } = await open(`mode=${mode}&guide=${guide}`);
+  const dur = await page.evaluate(() => window.CFG_DUR);
+  const t0 = start ?? 0, t1 = end ?? dur;
+  const frames = Math.round((t1 - t0) * FPS);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart',
+    '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const stage = await page.$('#stage');
+  for (let f = 0; f < frames; f++) {
+    const t = t0 + f / FPS;
+    await page.evaluate(t => window.renderAt(t), t);
+    const buf = await stage.screenshot({ type: 'jpeg', quality: 94 });
+    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+    if (f % 150 === 0) console.log(`${out}: ${f}/${frames}`);
+  }
+  ff.stdin.end();
+  await new Promise(r => ff.on('close', r));
+  await browser.close();
+}
+
+async function still(mode, guide, out, t, safe) {
+  const { browser, page } = await open(`mode=${mode}&guide=${guide}&safe=${safe || 0}`);
+  await page.evaluate(t => window.renderAt(t), Number(t));
+  await (await page.$('#stage')).screenshot({ path: out });
+  await browser.close();
+}
+
+async function overlay(id, out, src) {
+  const { browser, page } = await open(`mode=overlay&id=${id}&src=${src || 'reel'}`);
+  await page.evaluate(() => window.renderAt(0));
+  await (await page.$('#stage')).screenshot({ path: out, omitBackground: true });
+  await browser.close();
+}
+
+const [cmd, ...a] = process.argv.slice(2);
+const run = cmd === 'video' ? video(a[0], a[1], a[2], a[3] && Number(a[3]), a[4] && Number(a[4]))
+  : cmd === 'still' ? still(a[0], a[1], a[2], a[3], a[4])
+  : cmd === 'overlay' ? overlay(a[0], a[1], a[2])
+  : Promise.reject(new Error('unknown command'));
+run.catch(e => { console.error(e); process.exit(1); });
