@@ -89,10 +89,10 @@ const pulse = (t, c, w) => clamp(1 - Math.abs(t-c)/w);
 // · 28-30.4 second break. 0-4 the 4 · 4-8 family of 50,000 · 8-11 our goal · 11-13 your trust · 13-17 thank you
 // · 17-20 celebrities, holding the device (break) · 20-24 their results · 24-28 products · 28-30.4 logo seal (break)
 const TEXTS = [
-  {a:0.75, b:3.55, y:1235, cls:'en onDark', size:50, ls:.42, txt:'Years of Beauty'},
-  {a:1.5,  b:3.55, y:1335, cls:'ar onDark', size:50, txt:'4 سنين من YOU BEAUTY'},
+  {a:0.75, b:3.55, y:1235, cls:'ar b onDark', size:60, txt:'سنين من الجمال'},
+  {a:1.5,  b:3.55, y:1335, cls:'ar onDark', size:50, txt:'مع YOU BEAUTY'},
   {a:4.15, b:7.8,  y:640,  cls:'ar onDark', size:58, txt:'قدرنا نبني عيلة من'},
-  {a:6.6,  b:7.8,  y:1060, cls:'en onDark', size:40, ls:.4, txt:'The YOU BEAUTY Family'},
+  {a:6.6,  b:7.8,  y:1060, cls:'ar onDark', size:46, txt:'عيلة YOU BEAUTY'},
   {a:8.15, b:10.85,y:1150, cls:'ar b onDark', size:64, txt:'كان هدفنا منتجات للشعر'},
   {a:8.6,  b:10.85,y:1255, cls:'ar onDark', size:50, txt:'مختارة بعناية… وبجودة عالية'},
   {a:11.1, b:12.85,y:760,  cls:'ar onDark', size:54, txt:'وهمّنا الوحيد'},
@@ -103,7 +103,7 @@ const TEXTS = [
   {a:17.15,b:21.8, y:335,  cls:'ar onDark', size:46, txt:'مشاهير جرّبوا منتجاتنا'},
   {a:24.1, b:27.45,y:335,  cls:'ar onDark', size:46, txt:'اخترناها إلكم بعناية'},
   {a:28.55,b:99,   y:1300, cls:'ar onLight', size:50, txt:'ودايماً، إن شاء الله، عند حسن ظنكم', outD:0},
-  {a:29.1, b:99,   y:1400, cls:'en onLight', size:40, ls:.3, txt:'4 Years of Beauty', outD:0},
+  {a:29.1, b:99,   y:1400, cls:'ar onLight', size:44, txt:'4 سنين من الجمال', outD:0},
 ];
 const RULES = [{a:1.0, b:3.55, y:1290, w:300}, {a:29.2, b:99, y:1352, w:300, light:true}];
 const BIG_FLASH = [4, 8, 13, 20, 24];

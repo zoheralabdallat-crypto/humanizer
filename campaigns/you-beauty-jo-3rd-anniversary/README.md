@@ -10,14 +10,14 @@ The client changed the brief: the brand turns **4**, the reel follows the song t
 
 | Beats | Song | Section | On screen |
 |---|---|---|---|
-| 0-4 | Intro | Hook | Rose-gold 4 over the copper straightener, "Years of Beauty", "4 سنين من YOU BEAUTY" |
+| 0-4 | Intro | Hook | Rose-gold 4 over the copper straightener, "سنين من الجمال", "مع YOU BEAUTY" |
 | 4-8 | First groove | Family | Counter to 50,000 over four hair results, "قدرنا نبني عيلة من" |
 | 8-13 | First groove | Goal and trust | "كان هدفنا منتجات للشعر، مختارة بعناية… وبجودة عالية", then "وهمّنا الوحيد نكسب ثقتكم" |
 | 13-17 | First groove | Thank you | "شكراً للي اشترى منّا، وللي وثق فينا، وللي بحب YOU BEAUTY", one line per beat |
 | 17-20 | Break | Celebrities | One celebrity holding the device, "مشاهير جرّبوا منتجاتنا" |
 | 20-24 | Second groove | Results | Hair results, cut on the beat and the off-beat accents |
 | 24-28 | Second groove | Products | Product shots, "اخترناها إلكم بعناية" |
-| 28-30.4 | Second break | End card | Logo seal, "ودايماً، إن شاء الله، عند حسن ظنكم", "4 Years of Beauty" |
+| 28-30.4 | Second break | End card | Logo seal, "ودايماً، إن شاء الله، عند حسن ظنكم", "4 سنين من الجمال" |
 
 - To use another song, run `source/make_final_v2.sh <song> <footage> <work> <out.mp4>`. It measures the song with `beat_sync.py` and rebuilds. Section lengths are set for this song's breaks, so check them for a new song.
 - The word "Dyson" (دايسون) must not appear. V03 (mirrored box that prints it) and the V11 box shots that show it are not used.
