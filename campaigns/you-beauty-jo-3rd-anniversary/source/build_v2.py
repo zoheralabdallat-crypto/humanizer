@@ -30,7 +30,7 @@ SHOTS = [
     ('V08', 2.6, 1, 1, None, .05),
     ('V09', 11.6, 1, 1, None, .05),
     ('V01', 6.0, 1, 1, None, .05),
-    ('V04', 12.0, 1, 1, 'v04_nobanner', .05),
+    ('V10', 4.95, 1, 1, None, .05),
     # 8-11 our goal: products chosen with care
     ('V11', 8.35, 2, 1, None, .06),
     ('V11', 12.65, 1, 1, None, .06),
@@ -53,8 +53,8 @@ SHOTS = [
     ('V12', 3.0, 1, 1, 'v12_nolabel', .07),
     ('V11', 15.1, 1, 1, None, .07),
     # 32-36 thank you
-    ('V09', 10.2, 2, 1, None, .05),
-    ('V01', 7.2, 2, 1, None, .05),
+    ('V09', 13.3, 2, 1, None, .05),
+    ('V01', 6.85, 3, 1, None, .05),  # runs one beat under the pink end card so no frame freezes
 ]
 
 

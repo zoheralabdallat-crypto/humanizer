@@ -96,7 +96,7 @@ const run = cmd === 'video' ? video(a[0], a[1], a[2], a[3] && Number(a[3]), a[4]
   : cmd === 'still' ? still(a[0], a[1], a[2], a[3], a[4])
   : cmd === 'overlay' ? overlay(a[0], a[1], a[2])
   : cmd === 'alpha' ? alpha(`mode=final&src=${a[0]}`, a[1], Number(a[2]), Number(a[3]))
-  : cmd === 'alpha4' ? alpha(`bpm=${a[2]}&off=${a[3]}`, a[0], 0, Number(a[4]), ENGINE4)
+  : cmd === 'alpha4' ? alpha(`bpm=${a[1]}&off=${a[2]}`, a[0], 0, Number(a[3]), ENGINE4)
   : cmd === 'still4' ? still4(a[0], Number(a[1]), a[2], a[3])
   : cmd === 'asset' ? asset(a[0], a[1])
   : Promise.reject(new Error('unknown command'));

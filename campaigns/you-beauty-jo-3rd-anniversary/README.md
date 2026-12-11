@@ -4,7 +4,25 @@ Production package for the 3rd anniversary Instagram Reel, Story teaser, cover a
 
 Start with [`PRODUCTION-BIBLE.md`](PRODUCTION-BIBLE.md). It holds the concept, voice-over script, frame-by-frame timeline, on-screen text, audio plan, asset list, editing steps and the QC report. The CapCut steps are in [`CAPCUT-GUIDE.md`](CAPCUT-GUIDE.md) (Arabic).
 
-## Status
+## Status: v2, the 4-year reel (current direction)
+
+The client changed the brief: the brand turns **4**, the reel follows the song they chose ("Original audio" with JD Habibi, 20 s), and the client adds that song inside Instagram. The v2 reel is 42 beats long (20.16 s at the placeholder 125 BPM) and carries no audio of its own.
+
+| Beats | Section | On screen |
+|---|---|---|
+| 0-4 | Hook | Rose-gold 4 over the copper straightener, "Years of Beauty", "4 سنين من YOU BEAUTY" |
+| 4-8 | Family | Counter to 50,000 over four hair results, "قدرنا نبني عيلة من" |
+| 8-14 | Goal and trust | "كان هدفنا منتجات للشعر، مختارة بعناية… وبجودة عالية", then "وهمّنا الوحيد نكسب ثقتكم" |
+| 14-24 | Celebrities | Each one holding the device, then her hair result |
+| 24-32 | Products | One product shot per beat |
+| 32-36 | Thank you | "شكراً للي اشترى منّا، وللي وثق فينا، وللي بحب YOU BEAUTY" |
+| 36-42 | End card | Logo seal, "ودايماً، إن شاء الله، عند حسن ظنكم", "4 Years of Beauty" |
+
+- Tempo is a placeholder until the song is measured. Run `python3 source/beat_sync.py <song> <start>`, then rebuild with `python3 source/build_v2.py <footage> <work> <out.mp4> <bpm> <first_downbeat>`.
+- The word "Dyson" (دايسون) must not appear. V03 (mirrored box that prints it) and the V11 box shots that show it are not used.
+- The 50,000 figure comes from the client ("تقريبا 50,000"). Confirm it before publishing.
+
+## Status of v1 (3rd anniversary brief, replaced by v2)
 
 The v1 reel and story are cut from the 12 supplied brand videos. They carry the graphics, the brand's own logo and a sound-effects bed. They still need the recorded voice-over and a licensed music track.
 
@@ -28,6 +46,9 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `source/assets.html` | Builds the logo seal and the reply card from crops of the supplied videos |
 | `source/build_final.py` | Cuts, grades and assembles the v1 reel and story from the footage |
 | `source/build_capcut.py` | Builds `capcut-package/` from the same shot list |
+| `source/engine4.html` | v2 graphics layer. Every timing is in beats of the song |
+| `source/build_v2.py` | Cuts the v2 reel on the beat grid and lays the graphics and logo seal on top |
+| `source/beat_sync.py` | Measures a song's tempo and beats so the cuts land on them |
 
 ## Rules this package keeps
 
