@@ -20,6 +20,8 @@ The client changed the brief: the brand turns **4**, the reel follows the song t
 
 - Tempo is a placeholder until the song is measured. Run `python3 source/beat_sync.py <song> <start>`, then rebuild with `python3 source/build_v2.py <footage> <work> <out.mp4> <bpm> <first_downbeat>`.
 - The word "Dyson" (دايسون) must not appear. V03 (mirrored box that prints it) and the V11 box shots that show it are not used.
+- V09 was filmed with a mirrored front camera. The build flips it back ("unmirror") so its device text reads correctly.
+- After a footage-only change, add `--reuse-gfx` to skip the graphics render.
 - The 50,000 figure comes from the client ("تقريبا 50,000"). Confirm it before publishing.
 
 ## Status of v1 (3rd anniversary brief, replaced by v2)
@@ -30,6 +32,7 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 
 | Path | What it is |
 |---|---|
+| `exports/video/YOUBEAUTY_4Y_Reel_v2_draft.mp4` | **v2 reel draft**, 20 s, 4-year direction, silent (the song is added in Instagram) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
 | `exports/video/03_logo-reveal-3s_FINAL.mp4` | 3 s logo reveal with the brand's logo seal |
