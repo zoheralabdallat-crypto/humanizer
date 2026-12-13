@@ -13,7 +13,7 @@ v5 polishes v4:
 - The text is 15% larger and appears word by word. Each highlighted word pops once it lands.
 - Two shots without a product are replaced with product shots (the ENZO dryer and the pink hot air brush).
 - A quiet sound design: soft whooshes on each sentence, a shimmer and low hit on the 49 counter, confetti, a chime on "thank you" and a riser into the end card. Every sound is synthesized here. There is no music, so nothing needs a license.
-- The order button on the end card breathes and a light sweeps across it.
+- The order button on the end card is larger (76 px text), breathes, and a light sweeps across it.
 - Two files: `..._v5_49s.mp4` with the sound design, and `..._v5_49s_silent.mp4` for when music is added in Instagram.
 
 | Seconds | Script | Pictures |
@@ -52,7 +52,7 @@ The client changed the brief: the brand turns **4**, the reel follows the song t
 - To use another song, run `source/make_final_v2.sh <song> <footage> <work> <out.mp4>`. It measures the song with `beat_sync.py` and rebuilds. Section lengths are set for this song's breaks, so check them for a new song.
 - The word "Dyson" (دايسون) must not appear. V03 (mirrored box that prints it) and the V11 box shots that show it are not used.
 - V09 was filmed with a mirrored front camera. The build flips it back ("unmirror") so its device text reads correctly.
-- After a footage-only change, add `--reuse-gfx` to skip the graphics render.
+- After a footage-only change, add `--reuse-gfx` to skip the graphics render. After a graphics-only change, add `--reuse-foot` to skip the footage cut.
 - The 50,000 figure comes from the client ("تقريبا 50,000"). Confirm it before publishing.
 
 ## Status of v1 (3rd anniversary brief, replaced by v2)

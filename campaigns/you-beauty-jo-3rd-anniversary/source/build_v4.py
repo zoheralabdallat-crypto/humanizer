@@ -2,14 +2,14 @@
 """Assemble the YOU BEAUTY JO 4-year script video: the client's full script on screen over product footage.
 
 Usage:
-  python3 build_v4.py <footage_dir> <work_dir> <out.mp4> [--reuse-gfx]
+  python3 build_v4.py <footage_dir> <work_dir> <out.mp4> [--reuse-gfx] [--reuse-foot]
 
 No song and no opening hook: the video starts on the first line of the script.
 Two files come out: <out.mp4> with a quiet sound design made of synthesized effects (no music, nothing licensed),
 and <out>_silent.mp4 with a silent track, for when music is added in Instagram.
 <work_dir> gets the graphics layer (render.js alpha5) and must hold medallion.png (render.js asset medallion).
 Every picture comes from the supplied clips. No product, logo or message is generated.
---reuse-gfx keeps <work_dir>/gfx_v4.mov when only the footage changed.
+--reuse-gfx keeps <work_dir>/gfx_v4.mov when only the footage changed; --reuse-foot keeps foot_v4.mp4 when only the graphics changed.
 """
 import os, subprocess, sys
 
@@ -136,7 +136,8 @@ def main():
     src, work, out = args[:3]
     here = os.path.dirname(os.path.abspath(__file__))
     foot = os.path.join(work, 'foot_v4.mp4')
-    print(f'footage ends at {cut(src, foot):.2f} s')
+    if not ('--reuse-foot' in sys.argv and os.path.exists(foot)):
+        print(f'footage ends at {cut(src, foot):.2f} s')
     gfx = os.path.join(work, 'gfx_v4.mov')
     if not ('--reuse-gfx' in sys.argv and os.path.exists(gfx)):
         bf.run(['node', os.path.join(here, 'render.js'), 'alpha5', gfx, f'{TOTAL:.3f}'])
