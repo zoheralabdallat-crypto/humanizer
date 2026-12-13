@@ -33,15 +33,18 @@ body.preview #stage{background:#3a2a2a;}
   font-family:Alexandria;font-weight:500;color:var(--ivory);
   text-shadow:0 4px 24px rgba(0,0,0,.65),0 1px 3px rgba(0,0,0,.5);}
 .ln.b{font-weight:600;}
-.ln .hl{color:var(--hl);}
+.ln .hl{color:var(--hl);text-shadow:0 0 22px rgba(255,141,179,.55),0 4px 24px rgba(0,0,0,.65),0 1px 3px rgba(0,0,0,.5);}
+.ln .w{display:inline-block;margin:0 .05em;will-change:transform,opacity;}
 .ln.light{color:var(--berry);text-shadow:0 2px 14px rgba(255,255,255,.55);}
 .ln .gold,.gold{font-family:Cormorant;font-weight:600;
   background:linear-gradient(105deg,#8a5444 0%,#d29a86 14%,#f6d2c0 26%,#fffaf5 34%,#f3c5b1 42%,#c58472 54%,#e8b7a3 66%,#fff1e8 76%,#d39a86 88%,#9a5f4f 100%);
   background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
   filter:drop-shadow(0 0 22px rgba(255,200,175,.45)) drop-shadow(0 10px 24px rgba(0,0,0,.45));}
 .ln.en{font-family:Cormorant;font-weight:600;direction:ltr;letter-spacing:.06em;}
-.pill{display:inline-block;padding:0 54px;border-radius:999px;background:var(--brand);color:#fff;text-shadow:none;
+.pill{position:relative;overflow:hidden;display:inline-block;padding:0 64px;border-radius:999px;background:var(--brand);color:#fff;text-shadow:none;
   box-shadow:0 14px 34px rgba(94,36,64,.28),inset 0 0 0 2px rgba(255,255,255,.35);}
+.pill .shine{position:absolute;top:0;bottom:0;width:46%;left:0;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);}
 .rule{position:absolute;left:50%;height:2px;transform:translateX(-50%);
   background:linear-gradient(90deg,rgba(201,139,121,0),#e2a58f,rgba(201,139,121,0));}
 .rule::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;background:var(--brand);transform:translateX(-50%) rotate(45deg);}
@@ -75,7 +78,7 @@ const pulse = (t, c, w) => clamp(1 - Math.abs(t-c)/w);
 const TOTAL = 49.8, END = 46.9, LOGO = 47.1;   // END: blush end card fades in. LOGO: the seal (build_v4.py)
 const LOW = 1290;
 const CARDS = [
-  {a:0.00,  b:1.80,  lines:[{t:'كانت مجرد فكرة…', s:68, b:1}]},
+  {a:0.00,  b:1.80,  lines:[{t:'كانت مجرد فكرة…', s:76, b:1}]},
   {a:1.80,  b:4.40,  counter:true, lines:[{t:'واليوم صارت عيلة من', s:58}]},
   {a:4.40,  b:7.10,  lines:[{t:'وبمناسبة مرور 4 سنين', s:56}, {t:'على انطلاقة *YOU BEAUTY JO*،', s:56}]},
   {a:7.10,  b:8.80,  confetti:true, lines:[{t:'قررنا نحتفل معكم', s:58}, {t:'*بطريقة غير!*', s:72, b:1}]},
@@ -105,14 +108,34 @@ const FLASH = [1.8, 8.8, 24.3, 42.8];
 // ---------- DOM ----------
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const mark = s => esc(s).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
-const MAXW = 840;
+const MAXW = 840, GROW = 1.15, STAG = .075;   // GROW: text size over v4. STAG: seconds between words
+// Split a script line into word chunks for the word-by-word reveal. *word* stays a pink highlight.
+// Runs of Latin words stay in one chunk, so "YOU BEAUTY JO" keeps its order inside the Arabic line.
+function chunks(src){
+  const segs = src.split(/(\*[^*]+\*)/).filter(Boolean).map(p => p.length > 2 && p[0] === '*' && p.endsWith('*') ? {t:p.slice(1,-1), hl:1} : {t:p, hl:0});
+  const words = []; let cur = [];
+  segs.forEach(sg => sg.t.split(' ').forEach((w, j) => { if (j > 0 && cur.length) { words.push(cur); cur = []; } if (w) cur.push({t:w, hl:sg.hl}); }));
+  if (cur.length) words.push(cur);
+  const lat = w => /[A-Za-z]/.test(w.map(x => x.t).join(''));
+  const out = [];
+  words.forEach(w => { const last = out[out.length-1];
+    if (last && lat(w) && lat(last)) last.push({t:' ', hl:w[0].hl}, ...w); else out.push(w); });
+  return out.map(w => w.map(x => x.hl ? '<span class="hl">' + esc(x.t) + '</span>' : esc(x.t)).join(''));
+}
 CARDS.forEach(c => {
   c.el = document.createElement('div'); c.el.className = 'card'; $('cards').appendChild(c.el);
   c.lineEls = c.lines.map(l => { const el = document.createElement('div');
     el.className = 'ln' + (l.b ? ' b' : '') + (l.en ? ' en' : '') + (l.light ? ' light' : '');
     el.style.fontSize = l.s + 'px';
-    el.innerHTML = l.en ? '<span class="gold">' + esc(l.t) + '</span>' : l.pill ? '<span class="pill">' + esc(l.t) + '</span>' : mark(l.t);
+    if (!l.en && !l.pill) l.s = Math.round(l.s * GROW);
+    if (l.en) el.innerHTML = '<span class="gold">' + esc(l.t) + '</span>';
+    else if (l.pill) el.innerHTML = '<span class="pill">' + esc(l.t) + '<span class="shine"></span></span>';
+    else { el.innerHTML = chunks(l.t).map(h => '<span class="w">' + h + '</span>').join(' ');
+           l.ws = [...el.querySelectorAll('.w')]; l.hot = l.ws.map(w => !!w.querySelector('.hl')); }
     c.el.appendChild(el); return el; });
+  // each line starts when the words of the line before it are out, unless it has its own delay d
+  let cur = 0;
+  c.lines.forEach(l => { l.st0 = l.d ?? cur; cur = l.st0 + (l.ws ? l.ws.length : 3) * STAG + .06; });
   if (c.counter) { const el = document.createElement('div'); el.className = 'ln b';
     el.innerHTML = '<span class="gold" id="num" style="font-size:190px">49</span><span style="font-size:96px">&nbsp;ألف!</span>';
     c.el.appendChild(el); c.lineEls.push(el); c.lines.push({s:190, d:.25, counter:true}); }
@@ -199,11 +222,24 @@ function renderAt(t){
     c.el.style.display = v > 0 ? 'block' : 'none';
     if (v <= 0) return;
     if (!c.end) { scrim = Math.max(scrim, v); scy = (c.cy || LOW); }
-    c.lineEls.forEach((el, i) => { const l = c.lines[i], st = c.a + .12 + (l.d ?? i*.12);
+    c.lineEls.forEach((el, i) => { const l = c.lines[i], st = c.a + .12 + (l.st0 ?? l.d ?? i*.12);
+      if (l.ws) {   // word by word: each word rises, sharpens and fades in; a highlight pops once it lands
+        el.style.opacity = v; el.style.transform = ''; el.style.filter = '';
+        l.ws.forEach((w, k) => { const ws = st + k*STAG, p = easeOut((t-ws)/.38);
+          const pop = l.hot[k] ? .05*pulse(t, ws + .34, .26) : 0;
+          w.style.opacity = clamp((t-ws)/.22);
+          w.style.transform = 'translateY('+((1-p)*26).toFixed(1)+'px) scale('+(lerp(.9,1,p) + pop).toFixed(3)+')';
+          w.style.filter = p < .999 ? 'blur('+((1-p)*6).toFixed(2)+'px)' : ''; });
+        return; }
       const p = easeOut((t-st)/.45), o = clamp((t-st)/.3) * v;
       el.style.opacity = o; el.style.transform = 'translateY('+((1-p)*22)+'px)' + (l.en ? ' scale('+lerp(1.12,1,p)+')' : '');
       el.style.filter = 'blur('+((1-p)*7).toFixed(2)+'px)';
-      if (l.en) { const g = el.firstElementChild; g.style.backgroundPosition = (95 - 70*easeInOut((t-st)/1.6)) + '% 0'; } });
+      if (l.en) { const g = el.firstElementChild; g.style.backgroundPosition = (95 - 70*easeInOut((t-st)/1.6)) + '% 0'; }
+      if (l.pill) {   // the call to order breathes and a light sweeps across it
+        const pl = el.firstElementChild, lt = t - st - .5;
+        pl.style.transform = 'scale(' + (lt > 0 ? 1 + .035*Math.sin(lt*Math.PI*1.6) : 1).toFixed(4) + ')';
+        const sh = pl.lastElementChild, ph = ((t - st) % 1.8) / 1.8;
+        sh.style.transform = 'translateX(' + lerp(-120, 330, easeInOut(ph/.55)).toFixed(0) + '%)'; } });
     if (c.counter) { const st = c.a + .35, p = easeOut((t-st)/1.05), n = Math.round(49*p);
       const num = $('num'); num.textContent = String(n); const hit = pulse(t, st+1.05, .35);
       num.style.backgroundPosition = (95 - 70*easeInOut((t-st)/1.8)) + '% 0';

@@ -5,6 +5,8 @@ Usage:
   python3 build_v4.py <footage_dir> <work_dir> <out.mp4> [--reuse-gfx]
 
 No song and no opening hook: the video starts on the first line of the script.
+Two files come out: <out.mp4> with a quiet sound design made of synthesized effects (no music, nothing licensed),
+and <out>_silent.mp4 with a silent track, for when music is added in Instagram.
 <work_dir> gets the graphics layer (render.js alpha5) and must hold medallion.png (render.js asset medallion).
 Every picture comes from the supplied clips. No product, logo or message is generated.
 --reuse-gfx keeps <work_dir>/gfx_v4.mov when only the footage changed.
@@ -65,8 +67,8 @@ SHOTS = [
     ('V09', 3.55, 0.90, 'unmirror', .05), ('V09', 4.55, 0.90, 'unmirror', .05),
     ('V02', 3.3, 1.60, None, .05),
     # 35.6 "real beauty starts inside", "you don't need to be like anyone"
-    ('V01', 5.6, 2.10, None, .05),
-    ('V09', 11.35, 0.87, 'unmirror', .05), ('V08', 2.3, 0.87, None, .05), ('V04', 13.6, 0.86, 'v04_nobanner', .05),
+    ('V10', 4.36, 0.95, None, .06), ('V01', 6.45, 1.15, None, .05),   # V10 is not mirrored: its ENZO logo reads correctly
+    ('V02', 6.80, 0.87, None, .06), ('V08', 2.3, 0.87, None, .05), ('V04', 13.6, 0.86, 'v04_nobanner', .05),
     # 40.3 "be you", 42.8 JUST BE YOU
     ('V10', 1.2, 1.45, None, .05), ('V02', 9.65, 1.05, None, .05),
     ('V01', 2.9, 2.20, None, .05),
@@ -104,6 +106,31 @@ def cut(src_dir, out):
     return t
 
 
+# Sound design: (seconds, sound, gain in dB). Sounds are synthesized by build_final.sfx. No music.
+# Soft whooshes on each new sentence, a shimmer and a low hit when the counter lands on 49,
+# confetti on the two celebration lines, a chime on "thank you", and a riser into the end card.
+CUES = [(0.02, 'shimmer', -12), (1.70, 'whoosh', -4), (2.15, 'shimmer', -10), (3.20, 'sub', -6), (3.20, 'pop', -6),
+        (4.32, 'whoosh', -10), (7.05, 'whoosh', -8), (7.15, 'confetti', -9), (7.62, 'pop', -9),
+        (8.70, 'whoosh', -4), (8.95, 'chime', -15), (11.52, 'whoosh', -10), (12.85, 'pop', -14), (14.05, 'pop', -14),
+        (15.72, 'whoosh', -11), (18.12, 'whoosh', -12), (19.62, 'whoosh', -11), (21.42, 'whoosh', -12),
+        (24.20, 'whoosh', -5), (24.62, 'chime', -11), (25.92, 'whoosh', -12), (27.32, 'whoosh', -12),
+        (29.82, 'whoosh', -11), (32.12, 'whoosh', -12), (32.70, 'sub', -12), (33.92, 'whoosh', -12),
+        (35.52, 'whoosh', -12), (37.62, 'whoosh', -12), (40.22, 'whoosh', -11), (40.50, 'pop', -12),
+        (42.70, 'whoosh', -4), (42.80, 'sub', -7), (42.90, 'shimmer', -9), (44.92, 'whoosh', -9),
+        (45.05, 'confetti', -9), (45.10, 'riser', -14), (46.90, 'chime', -7), (46.95, 'confetti', -9), (47.10, 'sub', -9),
+        (47.62, 'pop', -6)]
+
+
+def compose_audio(foot, gfx, medallion, audio, out):
+    """Like build_v2.compose, but with the sound design track instead of silence."""
+    graph = ('[0:v]fps=30,format=yuv420p,setsar=1[f];[1:v]format=rgba[g];[f][g]overlay=eof_action=pass:format=auto[b];'
+             f"[2:v]format=rgba,fade=t=in:st={LOGO:.3f}:d=0.5:alpha=1[m];[b][m]overlay=enable='gte(t,{LOGO:.3f})',format=yuv420p[v]")
+    bf.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', foot, '-i', gfx, '-loop', '1', '-t', f'{TOTAL:.3f}', '-i', medallion,
+            '-i', audio, '-filter_complex', graph, '-map', '[v]', '-map', '3:a', '-c:a', 'aac', '-b:a', '192k', '-t', f'{TOTAL:.3f}',
+            '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+            '-r', '30', '-movflags', '+faststart', out])
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     src, work, out = args[:3]
@@ -113,7 +140,11 @@ def main():
     gfx = os.path.join(work, 'gfx_v4.mov')
     if not ('--reuse-gfx' in sys.argv and os.path.exists(gfx)):
         bf.run(['node', os.path.join(here, 'render.js'), 'alpha5', gfx, f'{TOTAL:.3f}'])
-    compose(foot, gfx, os.path.join(work, 'medallion.png'), out, TOTAL, LOGO)
+    med = os.path.join(work, 'medallion.png')
+    compose(foot, gfx, med, out.replace('.mp4', '_silent.mp4'), TOTAL, LOGO)
+    audio = os.path.join(work, 'sfx_v4.wav')
+    bf.sfx(work, CUES, TOTAL, audio)
+    compose_audio(foot, gfx, med, audio, out)
 
 
 if __name__ == '__main__':

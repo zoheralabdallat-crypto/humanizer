@@ -4,9 +4,17 @@ Production package for the 3rd anniversary Instagram Reel, Story teaser, cover a
 
 Start with [`PRODUCTION-BIBLE.md`](PRODUCTION-BIBLE.md). It holds the concept, voice-over script, frame-by-frame timeline, on-screen text, audio plan, asset list, editing steps and the QC report. The CapCut steps are in [`CAPCUT-GUIDE.md`](CAPCUT-GUIDE.md) (Arabic).
 
-## Status: v4, the 4-year script video (current direction)
+## Status: v5, the 4-year script video (current direction)
 
-The client sent a full script and asked for: no song, no opening hook, the whole script on screen from the first line to the last, mostly product shots, and up to 50 s. The video is 49.8 s, 1080x1920, 30 fps, with a silent audio track. Licensed music can be added in Instagram.
+The client sent a full script and asked for: no song, no opening hook, the whole script on screen from the first line to the last, mostly product shots, and up to 50 s. The video is 49.8 s, 1080x1920, 30 fps.
+
+v5 polishes v4:
+
+- The text is 15% larger and appears word by word. Each highlighted word pops once it lands.
+- Two shots without a product are replaced with product shots (the ENZO dryer and the pink hot air brush).
+- A quiet sound design: soft whooshes on each sentence, a shimmer and low hit on the 49 counter, confetti, a chime on "thank you" and a riser into the end card. Every sound is synthesized here. There is no music, so nothing needs a license.
+- The order button on the end card breathes and a light sweeps across it.
+- Two files: `..._v5_49s.mp4` with the sound design, and `..._v5_49s_silent.mp4` for when music is added in Instagram.
 
 | Seconds | Script | Pictures |
 |---|---|---|
@@ -20,7 +28,7 @@ The client sent a full script and asked for: no song, no opening hook, the whole
 | 42.8-46.9 | "JUST BE YOU." "جمالك ينبع من داخلك." "صبايا، احتفلوا معنا…" | Hair results, confetti |
 | 46.9-49.8 | "اطلبي هسّا… الهدية لمدة 24 ساعة فقط!" | Blush end card with the logo seal |
 
-- Build: `python3 source/build_v4.py <footage> <work> <out.mp4>`. The text and timing live in `CARDS` in `source/engine5.html`; the shots live in `SHOTS` in `source/build_v4.py`. Keep the two in step.
+- Build: `python3 source/build_v4.py <footage> <work> <out.mp4>`. It writes `<out.mp4>` with sound and `<out>_silent.mp4`. The sound cues live in `CUES` in `source/build_v4.py`. The text and timing live in `CARDS` in `source/engine5.html`; the shots live in `SHOTS` in `source/build_v4.py`. Keep the two in step.
 - V05, V09 and V12 were filmed with a mirrored camera (the bag and device text read backwards). The build flips them back. V12's Instagram watermark then reads backwards, so a patch of plain wall hides it on the bag shot only.
 - Not used: V05 after 5.1 s (the box has a "دايسون Original" sticker), V11 before 8.2 s or between 10.0 and 12.5 s (box text), V09 after 7.0 s in its horizontal shot (6.03-8.87 s: the device end prints the excluded name upside down from about 7.1 s), V03, V06, V07.
 - Every frame that shows a device or packaging was checked zoomed in, upright and upside down. The only printed text left is ENZO, "AIR R"/"AIR L" and the regulatory label (CE, "ENZO HOT AIR STYLER").
@@ -55,7 +63,10 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 
 | Path | What it is |
 |---|---|
-| `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | **4-year script video**, 49.8 s, the full script on screen over product footage, no song |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_49s.mp4` | **4-year script video v5 (deliver this)**, 49.8 s, the full script word by word over product footage, quiet sound design, no song |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_49s_silent.mp4` | The same video with a silent track, for adding music in Instagram |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_cover.jpg` | Reel cover, 1080x1920, taken from the video |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | v4 of the script video (replaced by v5) |
 | `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | v2 4-year reel, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
@@ -76,8 +87,8 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `source/engine4.html` | v2 graphics layer. Every timing is in beats of the song |
 | `source/build_v2.py` | Cuts the v2 reel on the beat grid and lays the graphics and logo seal on top |
 | `source/beat_sync.py` | Measures a song's tempo and beats so the cuts land on them |
-| `source/engine5.html` | v4 graphics layer: the script cards, the 49 counter, confetti and the end card. Timings are in seconds |
-| `source/build_v4.py` | Cuts the v4 product footage and lays the graphics and logo seal on top |
+| `source/engine5.html` | Script video graphics layer: the script cards (word by word), the 49 counter, confetti and the end card. Timings are in seconds |
+| `source/build_v4.py` | Cuts the script video's product footage, lays the graphics and logo seal on top, and adds the sound design |
 
 ## Rules this package keeps
 
