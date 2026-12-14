@@ -4,18 +4,26 @@ Production package for the 3rd anniversary Instagram Reel, Story teaser, cover a
 
 Start with [`PRODUCTION-BIBLE.md`](PRODUCTION-BIBLE.md). It holds the concept, voice-over script, frame-by-frame timeline, on-screen text, audio plan, asset list, editing steps and the QC report. The CapCut steps are in [`CAPCUT-GUIDE.md`](CAPCUT-GUIDE.md) (Arabic).
 
-## Status: v5, the 4-year script video (current direction)
+## Status: v6, the 4-year script video (current direction)
 
 The client sent a full script and asked for: no song, no opening hook, the whole script on screen from the first line to the last, mostly product shots, and up to 50 s. The video is 49.8 s, 1080x1920, 30 fps.
 
-v5 polishes v4:
+v6 is the quality master. It fixes three faults found by measuring v5:
+
+- **Text size.** `fit()` in `engine5.html` measured every line as 1080 px wide, so every line came out at 78% of its set size. Lines now render at their set size; only lines wider than 840 px shrink. The order button text is 76 px, not 59.
+- **Brand colour.** The graphics and logo seal were converted to video colour with the BT.601 matrix, while players read HD video as BT.709. The brand pink #E2577E (226,87,126) showed as (234,101,123). It now measures about (224,87,125), and the file is tagged BT.709.
+- **Picture.** The clips are 720x1280. Each shot now gets a light denoise, one Lanczos resample to its push-in size instead of two, and contrast adaptive sharpening instead of unsharp. The delivery file is the master encode (CRF 15), not a second encode. No AI upscaling touches the products, so no logo or product detail can change.
+
+The fonts and the full on-screen text, with every line's timing, size and colour, are in `exports/text-and-fonts/`.
+
+v5 polished v4:
 
 - The text is 15% larger and appears word by word. Each highlighted word pops once it lands.
 - Two shots without a product are replaced with product shots (the ENZO dryer and the pink hot air brush).
 - A quiet sound design: soft whooshes on each sentence, a shimmer and low hit on the 49 counter, confetti, a chime on "thank you" and a riser into the end card. Every sound is synthesized here. There is no music, so nothing needs a license.
 - The order button on the end card is larger (76 px text), breathes, and a light sweeps across it.
-- Two files: `..._v5_49s.mp4` with the sound design, and `..._v5_49s_silent.mp4` for when music is added in Instagram.
-- A 15 s Story cut (`..._v5_Story-15s.mp4`). A Story lives for 24 hours, like the gift, so it carries the offer: the reel's first 11.6 s (the idea, 49 thousand, 4 years, the gift), then the end card. Add an Instagram link sticker to WhatsApp under the end card text (about y 1480-1600); the bottom 340 px stay free for the reply bar.
+- Two files: `..._49s.mp4` with the sound design, and `..._49s_silent.mp4` for when music is added in Instagram.
+- A 15 s Story cut (`..._v6_Story-15s.mp4` in v6). A Story lives for 24 hours, like the gift, so it carries the offer: the reel's first 11.6 s (the idea, 49 thousand, 4 years, the gift), then the end card. Add an Instagram link sticker to WhatsApp under the end card text (about y 1480-1600); the bottom 340 px stay free for the reply bar.
 
 | Seconds | Script | Pictures |
 |---|---|---|
@@ -65,11 +73,12 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 
 | Path | What it is |
 |---|---|
-| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_49s.mp4` | **4-year script video v5 (deliver this)**, 49.8 s, the full script word by word over product footage, quiet sound design, no song |
-| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_49s_silent.mp4` | The same video with a silent track, for adding music in Instagram |
-| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_cover.jpg` | Reel cover, 1080x1920, taken from the video |
-| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_Story-15s.mp4` | 15 s Story cut with sound: the opening, the 24-hour gift and the end card |
-| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_Story-15s_silent.mp4` | The same Story with a silent track |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v6_49s.mp4` | **4-year script video v6 (deliver this)**, 49.8 s, the full script word by word over product footage, quiet sound design, no song |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v6_49s_silent.mp4` | The same video with a silent track, for adding music in Instagram |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v6_cover.jpg` | Reel cover, 1080x1920, taken from the video |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v6_Story-15s.mp4` | 15 s Story cut with sound: the opening, the 24-hour gift and the end card |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v6_Story-15s_silent.mp4` | The same Story with a silent track |
+| `exports/text-and-fonts/` | The fonts (SIL OFL, with licenses), every on-screen line with timing, size and colour, an SRT for CapCut and a plain text copy |
 | `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | v4 of the script video (replaced by v5) |
 | `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | v2 4-year reel, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |

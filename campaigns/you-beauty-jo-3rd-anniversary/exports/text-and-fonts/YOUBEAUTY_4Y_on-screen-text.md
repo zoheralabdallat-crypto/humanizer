@@ -1,6 +1,6 @@
 # النص والخط في فيديو الأربع سنين
 
-فيديو YOU BEAUTY JO، مدته 49.8 ثانية، وقياسه 1080×1920. كل الأرقام هون مقاسة من الفيديو نفسه.
+فيديو YOU BEAUTY JO، النسخة v6، مدته 49.8 ثانية، وقياسه 1080×1920. كل الأرقام هون مقاسة من الفيديو نفسه.
 
 ## الخطوط
 
@@ -48,51 +48,51 @@
 
 | # | الوقت | النص | الحجم | الخط | ملاحظة |
 |---|---|---|---|---|---|
-| 1 | 0.00 - 1.80 | كانت مجرد فكرة… | 67 | Alexandria SemiBold |  |
-| 2 | 1.80 - 4.40 | واليوم صارت عيلة من | 52 | Alexandria Medium |  |
+| 1 | 0.00 - 1.80 | كانت مجرد فكرة… | 87 | Alexandria SemiBold |  |
+| 2 | 1.80 - 4.40 | واليوم صارت عيلة من | 67 | Alexandria Medium |  |
 |  |  | 49 ألف! | 190 للرقم و 96 لكلمة "ألف!" | الرقم: Cormorant Garamond SemiBold بتدرج ذهبي، "ألف!": Alexandria SemiBold |  |
-| 3 | 4.40 - 7.10 | وبمناسبة مرور 4 سنين | 49 | Alexandria Medium |  |
-|  |  | على انطلاقة **YOU BEAUTY JO**، | 49 | Alexandria Medium |  |
-| 4 | 7.10 - 8.80 | قررنا نحتفل معكم | 52 | Alexandria Medium |  |
-|  |  | **بطريقة غير!** | 64 | Alexandria SemiBold |  |
-| 5 | 8.80 - 11.60 | **هدية** لكل صبية بتطلب منّا | 52 | Alexandria SemiBold |  |
-|  |  | خلال الـ24 ساعة الجايّة! | 49 | Alexandria Medium |  |
-| 6 | 11.60 - 15.80 | أربع سنين من **الجمال…** | 49 | Alexandria Medium |  |
-|  |  | أربع سنين من **الثقة…** | 49 | Alexandria Medium |  |
-|  |  | وأربع سنين من **النجاح** اللي صنعناه معكم. | 46 | Alexandria Medium |  |
-| 7 | 15.80 - 18.20 | من أول يوم، كان هدفنا | 49 | Alexandria Medium |  |
-|  |  | نقدملِك منتجات **مختارة بعناية**، | 49 | Alexandria Medium |  |
-| 8 | 18.20 - 19.70 | بجودة بتستاهليها، | 52 | Alexandria Medium |  |
-|  |  | وأسعار منافسة، | 52 | Alexandria Medium |  |
-| 9 | 19.70 - 21.50 | و**كفالة حقيقية** | 55 | Alexandria SemiBold |  |
-|  |  | بتضمنلك راحة البال. | 49 | Alexandria Medium |  |
-| 10 | 21.50 - 24.30 | لكل صبية وثقت فينا، | 48 | Alexandria Medium |  |
-|  |  | اختارت منتجاتنا، | 48 | Alexandria Medium |  |
-|  |  | وكانت جزء من رحلتنا… | 48 | Alexandria Medium |  |
-| 11 | 24.30 - 26.00 | من القلب، | 52 | Alexandria Medium |  |
-|  |  | **شكراً إلكِ.** | 89 | Alexandria SemiBold |  |
-| 12 | 26.00 - 27.40 | **ثقتكم** هي سر نجاحنا، | 55 | Alexandria SemiBold |  |
-| 13 | 27.40 - 29.90 | ومعكم رح نكبر ونطوّر ونقدّم | 49 | Alexandria Medium |  |
-|  |  | كل ما يستحق جمالكم. | 49 | Alexandria Medium |  |
-| 14 | 29.90 - 32.20 | ووعدنا إلكم إنّا نضل | 49 | Alexandria Medium |  |
-|  |  | دايماً عند **حسن ظنكم.** | 53 | Alexandria SemiBold |  |
-| 15 | 32.20 - 34.00 | أكبر إنجاز إلنا؟ | 52 | Alexandria Medium |  |
-|  |  | **ثقتكم فينا.** | 75 | Alexandria SemiBold |  |
-| 16 | 34.00 - 35.60 | ومعكم… | 52 | Alexandria Medium |  |
-|  |  | قصتنا لسه **بأولها.** | 55 | Alexandria SemiBold |  |
-| 17 | 35.60 - 37.70 | لأننا بنؤمن إن جمالك الحقيقي | 48 | Alexandria Medium |  |
-|  |  | ببلّش **من جوّاتك**، | 52 | Alexandria SemiBold |  |
-| 18 | 37.70 - 40.30 | وإنك مش بحاجة تكوني مثل أي حدا | 48 | Alexandria Medium |  |
-|  |  | حتى تكوني **جميلة.** | 53 | Alexandria SemiBold |  |
-| 19 | 40.30 - 42.80 | **كوني إنتِ…** | 67 | Alexandria SemiBold |  |
-|  |  | بتفاصيلك، بشخصيتك، | 48 | Alexandria Medium |  |
-|  |  | وبجمالك اللي ما بشبه حدا. | 48 | Alexandria Medium |  |
-| 20 | 42.80 - 45.00 | JUST BE YOU. | 99 | Cormorant Garamond SemiBold | تدرج ذهبي، تباعد حروف 6% |
-|  |  | جمالك ينبع من داخلك. | 49 | Alexandria Medium |  |
-| 21 | 45.00 - 46.90 | صبايا، احتفلوا معنا | 52 | Alexandria Medium |  |
-|  |  | وخلي **هديتكم علينا!** | 55 | Alexandria SemiBold |  |
-| 22 | 47.45 - 49.80 | اطلبي هسّا… | 59 | Alexandria SemiBold | داخل زر وردي #E2577E، نص أبيض |
-|  |  | الهدية لمدة 24 ساعة فقط! | 48 | Alexandria Medium | لون توتي #5E2440 |
+| 3 | 4.40 - 7.10 | وبمناسبة مرور 4 سنين | 64 | Alexandria Medium |  |
+|  |  | على انطلاقة **YOU BEAUTY JO**، | 57 | Alexandria Medium |  |
+| 4 | 7.10 - 8.80 | قررنا نحتفل معكم | 67 | Alexandria Medium |  |
+|  |  | **بطريقة غير!** | 83 | Alexandria SemiBold |  |
+| 5 | 8.80 - 11.60 | **هدية** لكل صبية بتطلب منّا | 64 | Alexandria SemiBold |  |
+|  |  | خلال الـ24 ساعة الجايّة! | 64 | Alexandria Medium |  |
+| 6 | 11.60 - 15.80 | أربع سنين من **الجمال…** | 64 | Alexandria Medium |  |
+|  |  | أربع سنين من **الثقة…** | 64 | Alexandria Medium |  |
+|  |  | وأربع سنين من **النجاح** اللي صنعناه معكم. | 43 | Alexandria Medium |  |
+| 7 | 15.80 - 18.20 | من أول يوم، كان هدفنا | 64 | Alexandria Medium |  |
+|  |  | نقدملِك منتجات **مختارة بعناية**، | 58 | Alexandria Medium |  |
+| 8 | 18.20 - 19.70 | بجودة بتستاهليها، | 67 | Alexandria Medium |  |
+|  |  | وأسعار منافسة، | 67 | Alexandria Medium |  |
+| 9 | 19.70 - 21.50 | و**كفالة حقيقية** | 71 | Alexandria SemiBold |  |
+|  |  | بتضمنلك راحة البال. | 64 | Alexandria Medium |  |
+| 10 | 21.50 - 24.30 | لكل صبية وثقت فينا، | 62 | Alexandria Medium |  |
+|  |  | اختارت منتجاتنا، | 62 | Alexandria Medium |  |
+|  |  | وكانت جزء من رحلتنا… | 62 | Alexandria Medium |  |
+| 11 | 24.30 - 26.00 | من القلب، | 67 | Alexandria Medium |  |
+|  |  | **شكراً إلكِ.** | 115 | Alexandria SemiBold |  |
+| 12 | 26.00 - 27.40 | **ثقتكم** هي سر نجاحنا، | 71 | Alexandria SemiBold |  |
+| 13 | 27.40 - 29.90 | ومعكم رح نكبر ونطوّر ونقدّم | 63 | Alexandria Medium |  |
+|  |  | كل ما يستحق جمالكم. | 64 | Alexandria Medium |  |
+| 14 | 29.90 - 32.20 | ووعدنا إلكم إنّا نضل | 64 | Alexandria Medium |  |
+|  |  | دايماً عند **حسن ظنكم.** | 69 | Alexandria SemiBold |  |
+| 15 | 32.20 - 34.00 | أكبر إنجاز إلنا؟ | 67 | Alexandria Medium |  |
+|  |  | **ثقتكم فينا.** | 97 | Alexandria SemiBold |  |
+| 16 | 34.00 - 35.60 | ومعكم… | 67 | Alexandria Medium |  |
+|  |  | قصتنا لسه **بأولها.** | 71 | Alexandria SemiBold |  |
+| 17 | 35.60 - 37.70 | لأننا بنؤمن إن جمالك الحقيقي | 59 | Alexandria Medium |  |
+|  |  | ببلّش **من جوّاتك**، | 67 | Alexandria SemiBold |  |
+| 18 | 37.70 - 40.30 | وإنك مش بحاجة تكوني مثل أي حدا | 50 | Alexandria Medium |  |
+|  |  | حتى تكوني **جميلة.** | 69 | Alexandria SemiBold |  |
+| 19 | 40.30 - 42.80 | **كوني إنتِ…** | 87 | Alexandria SemiBold |  |
+|  |  | بتفاصيلك، بشخصيتك، | 62 | Alexandria Medium |  |
+|  |  | وبجمالك اللي ما بشبه حدا. | 62 | Alexandria Medium |  |
+| 20 | 42.80 - 45.00 | JUST BE YOU. | 124 | Cormorant Garamond SemiBold | تدرج ذهبي، تباعد حروف 6% |
+|  |  | جمالك ينبع من داخلك. | 64 | Alexandria Medium |  |
+| 21 | 45.00 - 46.90 | صبايا، احتفلوا معنا | 67 | Alexandria Medium |  |
+|  |  | وخلي **هديتكم علينا!** | 71 | Alexandria SemiBold |  |
+| 22 | 47.45 - 49.80 | اطلبي هسّا… | 76 | Alexandria SemiBold | داخل زر وردي #E2577E، نص أبيض |
+|  |  | الهدية لمدة 24 ساعة فقط! | 62 | Alexandria Medium | لون توتي #5E2440 |
 
 ## ملفات إضافية بنفس المجلد
 
