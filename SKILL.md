@@ -7,7 +7,7 @@ description: |
   language, stock AI words, bold labels, or filler.
 license: MIT
 metadata:
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # Humanizer: remove AI writing patterns
@@ -56,7 +56,7 @@ Informal text (chat messages, comments, rants, angry reviews) is often human alr
 
 ## A. Staging instead of stating
 
-These are the strongest and most frequent tells in current model prose. Act on one sighting.
+The strongest and most frequent tells in current model prose.
 
 ### 1. Not X but Y
 
@@ -401,7 +401,7 @@ Templates and visual editors also produce clean formatting. The tell is decorati
 
 ## E. Leftovers from the chat and the draft
 
-Remove these outright.
+Text never meant for the reader. Remove it.
 
 ### 22. Chatbot residue
 
@@ -489,7 +489,7 @@ A model writes for a reader who shares no context, because that fits the widest 
 
 ## When not to act
 
-Each pattern describes a default choice, and a person can use any one of them on purpose. Leave a watched phrase alone inside a quotation, a title, a proper name, or a passage that discusses the phrase rather than uses it. Salutations, sign-offs, and a plain "let me know" in a message predate chatbots. Text written before November 30, 2022 is not AI-written. People who judge by feel do little better than chance, and human writing keeps picking up AI habits, so look for several tells together before acting on weak ones.
+Each pattern describes a default choice, and a person can use any one of them on purpose. Leave a watched phrase alone inside a quotation, a title, a proper name, or a passage that discusses the phrase rather than uses it. Salutations, sign-offs, and a plain "let me know" in a message predate chatbots. Text written before November 30, 2022 is not AI-written. Judging by feel does little better than chance, and human writing keeps picking up AI habits, so act on weak tells only when several appear together.
 
 Keep the details that carry the writer's voice unless they hurt the meaning:
 
