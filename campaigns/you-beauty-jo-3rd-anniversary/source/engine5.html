@@ -255,7 +255,8 @@ function renderAt(t){
   drawFx(t);
 }
 window.CFG_DUR = STORY ? STORY_DUR : TOTAL;
-window.renderAt = STORY ? t => renderAt(t < JUMP ? t : t + END - JUMP) : renderAt;
+const draw = renderAt;   // a top-level function is a window property, so keep it before replacing window.renderAt
+window.renderAt = STORY ? t => draw(t < JUMP ? t : t + END - JUMP) : draw;
 window.ready = document.fonts.ready.then(() => { fit(); layout(); renderAt(0); return true; });
 </script>
 </body>
