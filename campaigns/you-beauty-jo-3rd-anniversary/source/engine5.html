@@ -156,7 +156,9 @@ function layout(){
 }
 function fit(){
   // measure each line's real width with a probe and scale the font down to MAXW
-  const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;';
+  // left/right/width are reset here: the .ln class stretches an element to the full stage width, which made every
+  // line measure 1080 px and shrink to 78% of its size.
+  const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;right:auto;width:auto;';
   document.body.appendChild(probe);
   CARDS.forEach(c => c.lineEls.forEach((el, i) => { const l = c.lines[i]; if (l.counter) return;
     probe.className = el.className; probe.style.fontSize = l.s + 'px'; probe.style.direction = 'rtl'; probe.innerHTML = el.innerHTML;
