@@ -2,7 +2,7 @@
 """Assemble the 15 s Instagram Story cut of the YOU BEAUTY JO 4-year script video.
 
 Usage:
-  python3 build_story.py <footage_dir> <work_dir> <out.mp4>
+  python3 build_story.py <footage_dir> <work_dir> <out.mp4> [--reuse-gfx]
 
 The Story plays the reel's first 11.6 s (the idea, the 49 thousand family, 4 years, the 24-hour gift),
 then cuts to the reel's end card: the logo seal, "order now" and "the gift is for 24 hours only".
@@ -32,15 +32,16 @@ CUES = ([c for c in b4.CUES if c[0] < JUMP] + [(9.80, 'riser', -14)]
 
 
 def main():
-    src, work, out = sys.argv[1:4]
+    src, work, out = [a for a in sys.argv[1:] if not a.startswith('--')][:3]
     here = os.path.dirname(os.path.abspath(__file__))
     b4.SHOTS, b4.TOTAL, b4.LOGO = SHOTS, TOTAL, LOGO   # cut() and compose_audio() read these
     foot = os.path.join(work, 'foot_story.mp4')
     print(f'footage ends at {b4.cut(src, foot):.2f} s')
     gfx = os.path.join(work, 'gfx_story.mov')
-    bf.run(['node', os.path.join(here, 'render.js'), 'alpha5', gfx, f'{TOTAL:.3f}', 'story'])
+    if not ('--reuse-gfx' in sys.argv and os.path.exists(gfx)):
+        bf.run(['node', os.path.join(here, 'render.js'), 'alpha5', gfx, f'{TOTAL:.3f}', 'story'])
     med = os.path.join(work, 'medallion.png')
-    b4.compose(foot, gfx, med, out.replace('.mp4', '_silent.mp4'), TOTAL, LOGO)
+    b4.compose_audio(foot, gfx, med, None, out.replace('.mp4', '_silent.mp4'))
     audio = os.path.join(work, 'sfx_story.wav')
     bf.sfx(work, CUES, TOTAL, audio)
     b4.compose_audio(foot, gfx, med, audio, out)

@@ -14,7 +14,7 @@ Every picture comes from the supplied clips. No product, logo or message is gene
 import os, subprocess, sys
 
 import build_final as bf
-from build_v2 import GRADE, compose
+from build_v2 import GRADE
 
 TOTAL = 49.8   # must match TOTAL in engine5.html
 LOGO = 47.1    # the supplied logo seal fades in on the blush end card (END in engine5.html is 46.9)
@@ -94,9 +94,13 @@ def cut(src_dir, out):
         chain = ['setpts=PTS-STARTPTS', 'fps=30', f'trim=end_frame={n}', 'setpts=PTS-STARTPTS']
         if crop:
             chain.append(FIX[crop])
-        chain += ['scale=1080:1920:flags=lanczos', 'setsar=1',
-                  f"scale=w='2*trunc(540*(1+{zoom}*t/{d:.4f}))':h=-2:eval=frame:flags=bicubic", 'crop=1080:1920',
-                  'unsharp=5:5:0.45', GRADE, 'format=yuv420p']
+        # The clips are 720x1280 phone reposts. A light denoise first, so sharpening does not lift compression noise;
+        # then one Lanczos resample straight to the push-in size (not two), and contrast adaptive sharpening,
+        # which adds fewer halos than unsharp. Nothing is invented: no AI upscaling touches the products.
+        z = f'(1+{zoom}*t/{d:.4f})'
+        chain += ['hqdn3d=1.2:1.2:3:3',
+                  f"scale=w='2*trunc(540*{z})':h='2*trunc(960*{z})':eval=frame:flags=lanczos+accurate_rnd+full_chroma_int",
+                  'setsar=1', 'crop=1080:1920', 'cas=0.55', GRADE, 'format=yuv420p']
         parts.append(f'[{i}:v]' + ','.join(chain) + f'[s{i}]')
         t += dur
     graph = ';'.join(parts) + ';' + ''.join(f'[s{i}]' for i in range(len(SHOTS)))
@@ -121,14 +125,24 @@ CUES = [(0.02, 'shimmer', -12), (1.70, 'whoosh', -4), (2.15, 'shimmer', -10), (3
         (47.62, 'pop', -6)]
 
 
+# The graphics and the logo seal are RGB. Convert them to video colour with the BT.709 matrix, the one the footage
+# and every HD player use. ffmpeg's default (BT.601) turned the brand pink #E2577E into a lighter salmon.
+TO_709 = 'scale=out_color_matrix=bt709:out_range=tv,format=yuva420p'
+# Delivery settings: one encode, high quality, colour tagged, so Instagram gets a clean master.
+ENCODE = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-level:v', '4.2', '-pix_fmt', 'yuv420p',
+          '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+          '-r', '30', '-movflags', '+faststart']
+
+
 def compose_audio(foot, gfx, medallion, audio, out):
-    """Like build_v2.compose, but with the sound design track instead of silence."""
-    graph = ('[0:v]fps=30,format=yuv420p,setsar=1[f];[1:v]format=rgba[g];[f][g]overlay=eof_action=pass:format=auto[b];'
-             f"[2:v]format=rgba,fade=t=in:st={LOGO:.3f}:d=0.5:alpha=1[m];[b][m]overlay=enable='gte(t,{LOGO:.3f})',format=yuv420p[v]")
+    """Lay the graphics and the logo seal on the footage. audio=None gives a silent track."""
+    graph = (f'[0:v]fps=30,format=yuv420p,setsar=1[f];[1:v]format=rgba,{TO_709}[g];[f][g]overlay=eof_action=pass:format=yuv420[b];'
+             f"[2:v]format=rgba,{TO_709},fade=t=in:st={LOGO:.3f}:d=0.5:alpha=1[m];"
+             f"[b][m]overlay=enable='gte(t,{LOGO:.3f})':format=yuv420,format=yuv420p[v]")
+    sound = ['-i', audio] if audio else ['-f', 'lavfi', '-t', f'{TOTAL:.3f}', '-i', 'anullsrc=r=48000:cl=stereo']
     bf.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', foot, '-i', gfx, '-loop', '1', '-t', f'{TOTAL:.3f}', '-i', medallion,
-            '-i', audio, '-filter_complex', graph, '-map', '[v]', '-map', '3:a', '-c:a', 'aac', '-b:a', '192k', '-t', f'{TOTAL:.3f}',
-            '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
-            '-r', '30', '-movflags', '+faststart', out])
+            *sound, '-filter_complex', graph, '-map', '[v]', '-map', '3:a', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+            '-t', f'{TOTAL:.3f}', *ENCODE, out])
 
 
 def main():
@@ -142,7 +156,7 @@ def main():
     if not ('--reuse-gfx' in sys.argv and os.path.exists(gfx)):
         bf.run(['node', os.path.join(here, 'render.js'), 'alpha5', gfx, f'{TOTAL:.3f}'])
     med = os.path.join(work, 'medallion.png')
-    compose(foot, gfx, med, out.replace('.mp4', '_silent.mp4'), TOTAL, LOGO)
+    compose_audio(foot, gfx, med, None, out.replace('.mp4', '_silent.mp4'))
     audio = os.path.join(work, 'sfx_v4.wav')
     bf.sfx(work, CUES, TOTAL, audio)
     compose_audio(foot, gfx, med, audio, out)
