@@ -77,6 +77,9 @@ const pulse = (t, c, w) => clamp(1 - Math.abs(t-c)/w);
 // or one part of it, timed by its word count. cy = vertical centre of the text block.
 const TOTAL = 49.8, END = 46.9, LOGO = 47.1;   // END: blush end card fades in. LOGO: the seal (build_v4.py)
 const LOW = 1290;
+// ?cut=story: the 15 s Story cut. It plays the reel's first 11.6 s (idea, 49 thousand, 4 years, the gift),
+// then jumps to the end card at reel time END. Every frame is a reel frame; nothing new is drawn.
+const STORY = P.get('cut') === 'story', JUMP = 11.6, STORY_DUR = 15.0;
 const CARDS = [
   {a:0.00,  b:1.80,  lines:[{t:'كانت مجرد فكرة…', s:76, b:1}]},
   {a:1.80,  b:4.40,  counter:true, lines:[{t:'واليوم صارت عيلة من', s:58}]},
@@ -202,7 +205,7 @@ function drawFx(t){
     star(540+Math.cos(an)*d*1.6, 1400+Math.sin(an)*d*.7, 8+16*rnd(i+67), sb*Math.sin(Math.PI*clamp(ph*1.6))); }
   // confetti for "we decided to celebrate", "celebrate with us" and the end card
   confetti(t, 7.15, 8.3, 110, 0);
-  confetti(t, 45.05, 46.6, 90, 300);
+  if (!STORY) confetti(t, 45.05, 46.6, 90, 300);   // the Story jumps past it; its pieces would pop in mid-air
   confetti(t, END, TOTAL - 1.2, 140, 600);
   const sa = .85*win(t,END+.3,TOTAL+1,.6,0);
   if (sa > 0) for (let i=0;i<20;i++){ const per=1.6+1.4*rnd(i+41), ph=((t+per*rnd(i+43))%per)/per;
@@ -251,8 +254,8 @@ function renderAt(t){
   $('flash').style.opacity = clamp(.38*fl);
   drawFx(t);
 }
-window.CFG_DUR = TOTAL;
-window.renderAt = renderAt;
+window.CFG_DUR = STORY ? STORY_DUR : TOTAL;
+window.renderAt = STORY ? t => renderAt(t < JUMP ? t : t + END - JUMP) : renderAt;
 window.ready = document.fonts.ready.then(() => { fit(); layout(); renderAt(0); return true; });
 </script>
 </body>

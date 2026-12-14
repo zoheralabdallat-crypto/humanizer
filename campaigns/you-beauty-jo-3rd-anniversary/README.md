@@ -15,6 +15,7 @@ v5 polishes v4:
 - A quiet sound design: soft whooshes on each sentence, a shimmer and low hit on the 49 counter, confetti, a chime on "thank you" and a riser into the end card. Every sound is synthesized here. There is no music, so nothing needs a license.
 - The order button on the end card is larger (76 px text), breathes, and a light sweeps across it.
 - Two files: `..._v5_49s.mp4` with the sound design, and `..._v5_49s_silent.mp4` for when music is added in Instagram.
+- A 15 s Story cut (`..._v5_Story-15s.mp4`). A Story lives for 24 hours, like the gift, so it carries the offer: the reel's first 11.6 s (the idea, 49 thousand, 4 years, the gift), then the end card. Add an Instagram link sticker to WhatsApp under the end card text (about y 1480-1600); the bottom 340 px stay free for the reply bar.
 
 | Seconds | Script | Pictures |
 |---|---|---|
@@ -28,7 +29,8 @@ v5 polishes v4:
 | 42.8-46.9 | "JUST BE YOU." "جمالك ينبع من داخلك." "صبايا، احتفلوا معنا…" | Hair results, confetti |
 | 46.9-49.8 | "اطلبي هسّا… الهدية لمدة 24 ساعة فقط!" | Blush end card with the logo seal |
 
-- Build: `python3 source/build_v4.py <footage> <work> <out.mp4>`. It writes `<out.mp4>` with sound and `<out>_silent.mp4`. The sound cues live in `CUES` in `source/build_v4.py`. The text and timing live in `CARDS` in `source/engine5.html`; the shots live in `SHOTS` in `source/build_v4.py`. Keep the two in step.
+- Story build: `python3 source/build_story.py <footage> <work> <out.mp4>`. It reuses the reel's shots, cards and sounds (`engine5.html?cut=story`), so a change to the reel's first 11.6 s or its end card carries over.
+- Build: `python3 source/build_v4.py <footage> <work> <out.mp4>`. It writes `<out.mp4>` with sound and `<out>_silent.mp4`. The sound cues live in `CUES` in `source/build_v4.py`. The text and timing live in `CARDS` in `source/engine5.html`; the shots live in `SHOTS` in `source/build_v4.py`. Keep the two in step. After a graphics-only change, add `--reuse-foot` to skip the footage cut; after a footage-only change, `--reuse-gfx` skips the graphics render.
 - V05, V09 and V12 were filmed with a mirrored camera (the bag and device text read backwards). The build flips them back. V12's Instagram watermark then reads backwards, so a patch of plain wall hides it on the bag shot only.
 - Not used: V05 after 5.1 s (the box has a "دايسون Original" sticker), V11 before 8.2 s or between 10.0 and 12.5 s (box text), V09 after 7.0 s in its horizontal shot (6.03-8.87 s: the device end prints the excluded name upside down from about 7.1 s), V03, V06, V07.
 - Every frame that shows a device or packaging was checked zoomed in, upright and upside down. The only printed text left is ENZO, "AIR R"/"AIR L" and the regulatory label (CE, "ENZO HOT AIR STYLER").
@@ -52,7 +54,7 @@ The client changed the brief: the brand turns **4**, the reel follows the song t
 - To use another song, run `source/make_final_v2.sh <song> <footage> <work> <out.mp4>`. It measures the song with `beat_sync.py` and rebuilds. Section lengths are set for this song's breaks, so check them for a new song.
 - The word "Dyson" (دايسون) must not appear. V03 (mirrored box that prints it) and the V11 box shots that show it are not used.
 - V09 was filmed with a mirrored front camera. The build flips it back ("unmirror") so its device text reads correctly.
-- After a footage-only change, add `--reuse-gfx` to skip the graphics render. After a graphics-only change, add `--reuse-foot` to skip the footage cut.
+- After a footage-only change, add `--reuse-gfx` to skip the graphics render.
 - The 50,000 figure comes from the client ("تقريبا 50,000"). Confirm it before publishing.
 
 ## Status of v1 (3rd anniversary brief, replaced by v2)
@@ -66,6 +68,8 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `exports/video/YOUBEAUTY_4Y_Script-Video_v5_49s.mp4` | **4-year script video v5 (deliver this)**, 49.8 s, the full script word by word over product footage, quiet sound design, no song |
 | `exports/video/YOUBEAUTY_4Y_Script-Video_v5_49s_silent.mp4` | The same video with a silent track, for adding music in Instagram |
 | `exports/video/YOUBEAUTY_4Y_Script-Video_v5_cover.jpg` | Reel cover, 1080x1920, taken from the video |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_Story-15s.mp4` | 15 s Story cut with sound: the opening, the 24-hour gift and the end card |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_v5_Story-15s_silent.mp4` | The same Story with a silent track |
 | `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | v4 of the script video (replaced by v5) |
 | `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | v2 4-year reel, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
@@ -89,6 +93,7 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `source/beat_sync.py` | Measures a song's tempo and beats so the cuts land on them |
 | `source/engine5.html` | Script video graphics layer: the script cards (word by word), the 49 counter, confetti and the end card. Timings are in seconds |
 | `source/build_v4.py` | Cuts the script video's product footage, lays the graphics and logo seal on top, and adds the sound design |
+| `source/build_story.py` | Builds the 15 s Story cut from the same shots, cards and sounds |
 
 ## Rules this package keeps
 

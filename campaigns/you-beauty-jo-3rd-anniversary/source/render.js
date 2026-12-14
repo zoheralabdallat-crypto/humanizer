@@ -7,7 +7,7 @@
 //   node render.js asset <medallion|reply> <out.png>
 //   node render.js alpha4 <out.mov> <bpm> <off> <dur>      4-year reel graphics layer (engine4.html)
 //   node render.js still4 <out.png> <time> <bpm> <off>      one preview frame of engine4.html on a dark backdrop
-//   node render.js alpha5 <out.mov> <dur>                  4-year script video graphics layer (engine5.html)
+//   node render.js alpha5 <out.mov> <dur> [story]          4-year script video graphics layer (engine5.html); story = 15 s Story cut
 //   node render.js still5 <out.png> <time,time,...>          preview frames of engine5.html on a dark backdrop
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -110,7 +110,7 @@ const run = cmd === 'video' ? video(a[0], a[1], a[2], a[3] && Number(a[3]), a[4]
   : cmd === 'alpha' ? alpha(`mode=final&src=${a[0]}`, a[1], Number(a[2]), Number(a[3]))
   : cmd === 'alpha4' ? alpha(`bpm=${a[1]}&off=${a[2]}`, a[0], 0, Number(a[3]), ENGINE4)
   : cmd === 'still4' ? still4(a[0], Number(a[1]), a[2], a[3])
-  : cmd === 'alpha5' ? alpha('', a[0], 0, Number(a[1]), ENGINE5)
+  : cmd === 'alpha5' ? alpha(a[2] === 'story' ? 'cut=story' : '', a[0], 0, Number(a[1]), ENGINE5)
   : cmd === 'still5' ? still5(a[0], a[1].split(',').map(Number))
   : cmd === 'asset' ? asset(a[0], a[1])
   : Promise.reject(new Error('unknown command'));
