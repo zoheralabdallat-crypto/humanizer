@@ -79,7 +79,7 @@ The v1 reel and story are cut from the 12 supplied brand videos. They carry the 
 | `exports/video/YOUBEAUTY_4Y_Script-Video_v6_Story-15s.mp4` | 15 s Story cut with sound: the opening, the 24-hour gift and the end card |
 | `exports/video/YOUBEAUTY_4Y_Script-Video_v6_Story-15s_silent.mp4` | The same Story with a silent track |
 | `exports/text-and-fonts/` | The fonts (SIL OFL, with licenses), every on-screen line with timing, size and colour, an SRT for CapCut and a plain text copy |
-| `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | v4 of the script video (replaced by v5) |
+| `exports/video/YOUBEAUTY_4Y_Script-Video_49s_silent.mp4` | v4 of the script video (replaced by v6) |
 | `exports/video/YOUBEAUTY_4Y_Reel_FINAL_silent.mp4` | v2 4-year reel, 19.9 s, cut on the song, silent (the song is added in Instagram from 0:00) |
 | `exports/video/YOUBEAUTY_3Y_Reel_v1_SFX-only.mp4` | **v1 reel**, 44 s, real footage, sound effects only (no music, no VO) |
 | `exports/video/YOUBEAUTY_3Y_Story-Teaser_v1.mp4` | **v1 Story teaser**, 15 s |
