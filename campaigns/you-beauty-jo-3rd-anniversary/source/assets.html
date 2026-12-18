@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>YOU BEAUTY JO, overlay assets</title>
+<!--
+  Builds transparent 1080x1920 overlays from real brand material.
+  mode=medallion : the original logo, cut from the brand's own outro (V11), inside a round seal.
+                   The logo pixels and its pink are untouched; only a ring and a shadow are added.
+  mode=reply     : the real story reply from V07, shown as a floating card.
+-->
+<style>
+html,body{margin:0;background:transparent;}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;}
+.seal{position:absolute;left:540px;top:948px;width:384px;height:384px;margin:-192px 0 0 -192px;border-radius:50%;
+  background:conic-gradient(from 200deg,#8a5444,#e8b7a3,#fff1e8,#c58472,#f6d2c0,#9a5f4f,#e8b7a3,#8a5444);
+  box-shadow:0 0 60px rgba(255,255,255,.75),0 26px 60px rgba(94,36,64,.35);}
+.seal .logo{position:absolute;inset:6px;border-radius:50%;background:url(assets/logo_card_crop_v11.png) center/cover no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);}
+.card{position:absolute;left:540px;top:1300px;transform:translate(-50%,-50%);width:714px;height:329px;border-radius:30px;
+  background:url(assets/reply_bana_v07.png) center/cover no-repeat;
+  box-shadow:0 0 0 3px rgba(243,210,193,.9),0 30px 70px rgba(0,0,0,.45);}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const mode = new URLSearchParams(location.search).get('mode');
+document.getElementById('stage').innerHTML = mode === 'medallion'
+  ? '<div class="seal"><div class="logo"></div></div>'
+  : '<div class="card"></div>';
+window.ready = Promise.all([...document.querySelectorAll('.logo,.card')].map(() => new Promise(r => {
+  const i = new Image(); i.onload = r; i.src = mode === 'medallion' ? 'assets/logo_card_crop_v11.png' : 'assets/reply_bana_v07.png'; })));
+</script>
+</body>
+</html>
