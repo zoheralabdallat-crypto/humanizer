@@ -43,7 +43,6 @@ body.preview #stage{background:#3a2a2a;}
 .ln.en{font-family:Cormorant;font-weight:600;direction:ltr;letter-spacing:.06em;}
 .pill{position:relative;overflow:hidden;display:inline-block;padding:0 64px;border-radius:999px;background:var(--brand);color:#fff;text-shadow:none;
   box-shadow:0 14px 34px rgba(94,36,64,.28),inset 0 0 0 2px rgba(255,255,255,.35);}
-.pill .wa{width:1em;height:1em;margin-right:.34em;vertical-align:-.18em;fill:#fff;}
 .pill .shine{position:absolute;top:0;bottom:0;width:46%;left:0;pointer-events:none;
   background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);}
 .rule{position:absolute;left:50%;height:2px;transform:translateX(-50%);
@@ -105,14 +104,11 @@ const CARDS = [
   {a:42.80, b:45.00, flash:true, slogan:true, lines:[{t:'JUST BE YOU.', s:128, en:1}, {t:'جمالك ينبع من داخلك.', s:56, d:.5}]},
   {a:45.00, b:46.90, confetti:true, lines:[{t:'صبايا، احتفلوا معنا', s:58}, {t:'وخلي *هديتكم علينا!*', s:62, b:1}]},
   // end card on blush, under the logo seal (the seal sits at y 756-1140)
-  {a:47.45, b:99,    end:true, cy:1360, lines:[{t:'اطلبي هسّا على الواتساب', s:76, b:1, pill:1, wa:1}, {t:'الهدية لمدة 24 ساعة فقط!', s:54, d:.3, light:1}]},
+  {a:47.45, b:99,    end:true, cy:1360, lines:[{t:'اطلبي هسّا…', s:76, b:1, pill:1}, {t:'الهدية لمدة 24 ساعة فقط!', s:54, d:.3, light:1}]},
 ];
 const FLASH = [1.8, 8.8, 24.3, 42.8];
 
 // ---------- DOM ----------
-// The WhatsApp glyph, unchanged, from Simple Icons 16.41.0 (CC0). WhatsApp is a trademark of Meta; the glyph only
-// says that orders go through WhatsApp, as WhatsApp's brand guidelines allow. It sits after the words, so on the left.
-const WA = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const mark = s => esc(s).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
 const MAXW = 840, GROW = 1.15, STAG = .075;   // GROW: text size over v4. STAG: seconds between words
@@ -136,7 +132,7 @@ CARDS.forEach(c => {
     el.style.fontSize = l.s + 'px';
     if (!l.en && !l.pill) l.s = Math.round(l.s * GROW);
     if (l.en) el.innerHTML = '<span class="gold">' + esc(l.t) + '</span>';
-    else if (l.pill) el.innerHTML = '<span class="pill">' + esc(l.t) + (l.wa ? WA : '') + '<span class="shine"></span></span>';
+    else if (l.pill) el.innerHTML = '<span class="pill">' + esc(l.t) + '<span class="shine"></span></span>';
     else { el.innerHTML = chunks(l.t).map(h => '<span class="w">' + h + '</span>').join(' ');
            l.ws = [...el.querySelectorAll('.w')]; l.hot = l.ws.map(w => !!w.querySelector('.hl')); }
     c.el.appendChild(el); return el; });
