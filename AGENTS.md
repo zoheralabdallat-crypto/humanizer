@@ -18,6 +18,7 @@ Keep the skill portable. Do not write instructions that limit it to one or two a
 - `.cursor-plugin/plugin.json` describes the Cursor plugin. Omit a `skills` path so Cursor loads the root `SKILL.md`.
 - `package.json` makes the repo a pi package. Its `pi.skills` entry points at the repo root so pi loads the root `SKILL.md`. Do not add a `version` field; pi installs from git.
 - `agents/openai.yaml` holds the display name, short description, and default prompt for OpenAI-compatible agents.
+- `CLAUDE.md` imports this file for Claude Code. Edit `AGENTS.md`, not `CLAUDE.md`.
 - `scripts/validate-package.py` checks package files and shared values.
 
 ## Rules for changes
